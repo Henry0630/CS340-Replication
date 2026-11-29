@@ -75,14 +75,21 @@ by calling the script from the host).
 
 Output goes to `<output>/build.log`, `<output>/effective-env.txt`,
 `run-00N.stdout`, `run-00N.stderr`, `run-00N.stacks`, `binary-path`, and
-`runs.jsonl`, as required by [`repro/README.md`](../README.md). The CI artifact
+`runs.jsonl`, as required by [`repro/README.md`](../../README.md). The CI artifact
 keeps only `runs.jsonl`, `build.log`, `effective-env.txt`, and the per-trial
 stdout/stderr/stacks; the staged GOPATH and compiled binaries are not archived.
 
 ## Evidence and limitations
 
+The [November 22 Windows archive](evidence/2026-11-22-windows/README.md) and
+[November 29 Linux CI archive](evidence/2026-11-29-linux/README.md) preserve the
+raw text evidence and hashes. The Linux application run passed: buggy 3/3
+timeouts with mutex-blocked stacks, fixed 3/3 completions, and no automatic
+deadlock report in the detector trial. Windows reported the deadlock; the
+OS/CGO/container differences prevent attributing that contrast to one factor.
+
 The runner exit codes and JSONL fields follow the repository contract
-(`repro/README.md`). Because this workload builds the whole application, its
+(`repro/README.md`). Because this workload builds against the real application package, its
 detector observation is reported separately from the extracted model in
-[`repro/week3-results.md`](../week3-results.md). One bug does not estimate the
+[`repro/week3-results.md`](../../week3-results.md). One bug does not estimate the
 paper's Table 8 coverage.

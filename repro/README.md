@@ -164,8 +164,9 @@ dependency lock, and notes follow the contract above. A local pre-validation
 (Go 1.12.17, non-canonical host) reproduced the buggy symptom 3/3, completed the
 fixed control 3/3, and fired the runtime detector; the extracted model under the
 same toolchain behaves the same in those runs, while the week-two Go 1.22.4
-image had recorded timeouts. The canonical pinned-image run is wired in
-`.github/workflows/repro.yml` (job `grpc-793-app`) and is **pending**; the
+image had recorded timeouts. The canonical Linux run completed on November 29
+in `.github/workflows/repro.yml` (job `grpc-793-app`): buggy 3/3 timeouts with
+mutex-blocked stacks, fixed 3/3 completions, and no automatic detector report. The
 side-by-side table and environment differences are in
 [`week3-results.md`](week3-results.md). These are one-bug observations, not
 Table 8 coverage.

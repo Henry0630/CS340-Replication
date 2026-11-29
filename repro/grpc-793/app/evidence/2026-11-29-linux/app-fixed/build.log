@@ -1,0 +1,24 @@
+date_utc: 2026-11-29T05:04:07Z
+variant: fixed
+go: go version go1.12.17 linux/amd64
+goos=linux goarch=amd64
+GO111MODULE=off GOPATH=set by build.sh; see effective-env.txt
+CGO_ENABLED=1 GOMAXPROCS=4
+gcc: gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+uname: Linux 6cf2c71f36bb 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 GNU/Linux
+image_ref: cs340-legacy:go1.12
+image_id: sha256:287dfba98c5a7d403b45d21af467a441af68b08157ee031c9886612e2ae609f9
+base_image_ref: debian:bookworm-slim
+base_image_digest: debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+resolved_upstream: grpc-go 5a547ed72c09faf4050739d54caea1d51f4d276d; golang.org/x/net 6a513affb38dc9788b449d59ffed099b8de18fa0; github.com/golang/protobuf c3cefd437628a0b7d31b34fe44b3a7a540e98527
+GO111MODULE=off
+GOPATH=/repo/results/raw/grpc-793/app-fixed/gopath
+GOROOT=/usr/local/go
+CGO_ENABLED=1
+GOMAXPROCS=4
+go=go version go1.12.17 linux/amd64
+resolved google.golang.org/grpc @ 5a547ed72c09faf4050739d54caea1d51f4d276d
+resolved golang.org/x/net @ 6a513affb38dc9788b449d59ffed099b8de18fa0
+resolved github.com/golang/protobuf @ c3cefd437628a0b7d31b34fe44b3a7a540e98527
+building cs340/grpc793 with go version go1.12.17 linux/amd64
+built /repo/results/raw/grpc-793/app-fixed/harness-binary

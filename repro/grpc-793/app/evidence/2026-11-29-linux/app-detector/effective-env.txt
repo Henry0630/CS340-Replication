@@ -1,0 +1,6 @@
+GO111MODULE=off
+GOPATH=/repo/results/raw/grpc-793/app-detector/gopath
+GOROOT=/usr/local/go
+CGO_ENABLED=1
+GOMAXPROCS=4
+go=go version go1.12.17 linux/amd64

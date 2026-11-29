@@ -57,8 +57,8 @@ returned`.
   `debian@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc`
   from the 2026-11-21 build.
 - The shared Dockerfile still uses the tag. The digest above applies to the
-  historical CI build. The canonical run must record the base image digest
-  resolved for its own build.
+  historical CI build. The November 29 application run resolved a different
+  base digest, recorded in its [archive](evidence/2026-11-29-linux/README.md).
 - The base image digest and the runtime image ID are different values: the
   digest identifies `debian:bookworm-slim`, while `container_image_id` in
   `runs.jsonl` identifies the built `cs340-legacy:go1.12` image used for that
@@ -81,9 +81,13 @@ fields.
 | fixed | 3/3 | `completed` with the `ORACLE:` marker |
 | buggy detector trial | 1/1 | `deadlock_reported` (detector fired) |
 
-The canonical Linux container run is configured in `.github/workflows/repro.yml`
-(job `grpc-793-app`). `repro/week3-results.md` records the local results
-separately and lists the canonical run as pending.
+The canonical Linux container run completed on November 29 in
+[run 46227420222](https://github.com/Henry0630/CS340-Replication/actions/runs/46227420222)
+(job `grpc-793-app`). Its [30-file archive](evidence/2026-11-29-linux/README.md)
+records buggy 3/3 timeouts, fixed 3/3 completions, and no automatic deadlock
+report in the detector trial. Buggy stacks show the mutex wait at `server.go:801`.
+The runtime image ID and resolved base digest are in the archive and
+`docs/environment.md`; `repro/week3-results.md` separates the measured environments.
 
 ## Relation to the extracted model
 
@@ -101,8 +105,9 @@ coverage.
 - One bug only. This is an application-level observation for grpc-793, not an
   estimate of application-level detector coverage for the paper's 21 blocking
   bugs.
-- The local pre-validation results apply to the Windows host. The canonical
-  Linux container run remains pending.
+- The local pre-validation results apply to Windows. Linux with the same Go
+  version and CGO enabled produces a different detector outcome; OS, CGO and
+  containerization change together, so the cause has not been isolated.
 - `CGO_ENABLED=1` in the image, `0` on the pre-validation host; the bug is pure
   Go synchronization and does not involve cgo, but the setting is recorded in
   every JSONL row.

@@ -212,12 +212,15 @@ is unmeasured.
 Quoting a coverage figure of our own before that happens would be an estimate
 presented as a measurement.
 
-**Status.** L2 — three extracted models measured, plus one application-level
-blocking bug measured on a non-canonical host; the canonical whole-application
-run is wired in `.github/workflows/repro.yml` (job `grpc-793-app`) but had not
-executed when this section was written. Raw logs are artifacts of the linked
-`repro` CI runs under `results/raw/<bug>/`; the observations and scope are
-recorded in `repro/week2-results.md` and `repro/week3-results.md`.
+**Status (2026-11-29).** L2 — three extracted models measured, plus one
+application-level blocking bug measured on Windows and in the canonical Linux
+container. The [Linux run](https://github.com/Henry0630/CS340-Replication/actions/runs/46227420222)
+produced 3/3 buggy timeouts with stacks blocked in `GracefulStop`, 3/3 fixed
+completions, and one detector trial with no automatic deadlock report.
+The [versioned Linux logs](../repro/grpc-793/app/evidence/2026-11-29-linux/README.md)
+and the observations in `repro/week3-results.md` establish this single case.
+They do not estimate coverage across the paper's 21 blocking bugs, so the
+overall Claim 3 verdict remains inconclusive.
 
 **Week-three application-level observation (non-canonical host).** The complete
 grpc-go revision for grpc-793 was built in GOPATH mode with Go 1.12.17 on
@@ -231,6 +234,11 @@ cgo setting together, so the observed difference cannot be attributed to any
 one factor and does not isolate the effect of extraction. This is one
 application-level observation under one environment, not a coverage estimate:
 the paper's 2/21 blocking-bug detection remains the paper's figure.
+
+The November 29 Linux application row uses the same Go 1.12.17 as Windows but
+changes OS, CGO and containerization together. Its failure to report the deadlock
+is a measured difference, not evidence identifying which change caused it.
+The Linux Go 1.12 extracted-model comparison has not been run.
 
 ## Extension — does Go 1.22 close the loop-variable bug class?
 

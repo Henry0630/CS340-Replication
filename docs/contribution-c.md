@@ -37,9 +37,11 @@ It does not transfer ownership of A's subsequent statistical analysis to C.
 - Diagnose and fix lost CLI arguments when the application runner re-enters
   Docker. The regression test first failed for buggy, fixed, and detector
   invocations, and checks an output path containing spaces as well.
-- Add the offline regression suite to the reproducer workflow. Linux application
-  results remain pending until actual CI logs are available; mock tests do not
-  count as application measurements.
+- Add the offline regression suite to the reproducer workflow. All five jobs
+  passed in [run 46227420222](https://github.com/Henry0630/CS340-Replication/actions/runs/46227420222).
+  Publish its 30 original Linux application evidence files: buggy 3/3 timeouts
+  with mutex-blocked stacks, fixed 3/3 completions, detector trial not detected.
+  Mock launcher tests and measured Go experiments are reported separately.
 - Local validation: all 14 unit tests pass; the table pipeline reproduces its
   existing documented differences; all 59 archived files match their originals
   and manifest hashes; all 7 application JSONL rows agree with the raw outputs.
@@ -62,5 +64,7 @@ D owns `docs/weekly-log.md` and the canonical claims text on `d-report`.
 Reconcile their descriptions with these actual contributions and commit
 subjects during review. B reviews C according to the review rotation. A PR
 and the required reviewer decision precede merging into main. The final-week
-submission is prepared on `c-repro`; the Linux application result must be
-updated from the real workflow output before it is described as measured.
+submission is on `c-repro` and existing PR #2. The Linux application result is
+now backed by real workflow output. D should use the updated C results table
+when reconciling the report, slides, and canonical weekly log. B's independent
+review remains required before merging.

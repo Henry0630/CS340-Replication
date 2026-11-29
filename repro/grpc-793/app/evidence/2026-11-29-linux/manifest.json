@@ -1,0 +1,159 @@
+{
+  "run_id": 46227420222,
+  "job_id": 141235488837,
+  "artifact_id": 15295584835,
+  "artifact_zip_sha256": "441bb39a2697bc30cd18a678e510eee6cad36cf5ab87b7bc7b283baa45edfb68",
+  "head_sha": "19141d74353a1017134d48890cd8ac0371c4aa4e",
+  "files": [
+    {
+      "path": "app-buggy/build.log",
+      "bytes": 1288,
+      "sha256": "3d3f864c2d73dc857ed5857dc22bede1cb577e4f6caa88765d01a390ee2c6796"
+    },
+    {
+      "path": "app-buggy/effective-env.txt",
+      "bytes": 151,
+      "sha256": "0bb4eff657cb64a36fab0b133ef219f5bf4621b8030f92118544b745cbf514bf"
+    },
+    {
+      "path": "app-buggy/run-001.stacks",
+      "bytes": 1502,
+      "sha256": "be4ec8889880350caca00dbc1ac12f5365e666c400d14d9b4db1eea25ea624e6"
+    },
+    {
+      "path": "app-buggy/run-001.stderr",
+      "bytes": 1502,
+      "sha256": "be4ec8889880350caca00dbc1ac12f5365e666c400d14d9b4db1eea25ea624e6"
+    },
+    {
+      "path": "app-buggy/run-001.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-buggy/run-002.stacks",
+      "bytes": 1508,
+      "sha256": "cd029f4b3bbc35d83932352eaa316975aef2a49ee64e4c486e1109d5ed511762"
+    },
+    {
+      "path": "app-buggy/run-002.stderr",
+      "bytes": 1508,
+      "sha256": "cd029f4b3bbc35d83932352eaa316975aef2a49ee64e4c486e1109d5ed511762"
+    },
+    {
+      "path": "app-buggy/run-002.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-buggy/run-003.stacks",
+      "bytes": 1497,
+      "sha256": "eba1ff4fdbb92b962042bed6abd84f598ff2239e484c64e0e50c19ba10f4cc5c"
+    },
+    {
+      "path": "app-buggy/run-003.stderr",
+      "bytes": 1497,
+      "sha256": "eba1ff4fdbb92b962042bed6abd84f598ff2239e484c64e0e50c19ba10f4cc5c"
+    },
+    {
+      "path": "app-buggy/run-003.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-buggy/runs.jsonl",
+      "bytes": 4974,
+      "sha256": "969aeb7836b4c23cc31f5a09f5855fb30eeee580791dba067178dc2b7d374929"
+    },
+    {
+      "path": "app-detector/build.log",
+      "bytes": 1294,
+      "sha256": "fc5795d07a35b6a5f29cdeb1225a65f1200443796dd05866175c9d2832111e62"
+    },
+    {
+      "path": "app-detector/effective-env.txt",
+      "bytes": 154,
+      "sha256": "f052e62dc4591d5d100899a02bbfba1dded4100a46870bc110984dea16c333d1"
+    },
+    {
+      "path": "app-detector/run-001.stderr",
+      "bytes": 1509,
+      "sha256": "2c74af24d9ef11c6931b3cdd77b34951a78a3911ef7109c43b237df0f1ff7c29"
+    },
+    {
+      "path": "app-detector/run-001.stacks",
+      "bytes": 1509,
+      "sha256": "2c74af24d9ef11c6931b3cdd77b34951a78a3911ef7109c43b237df0f1ff7c29"
+    },
+    {
+      "path": "app-detector/run-001.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-detector/runs.jsonl",
+      "bytes": 1669,
+      "sha256": "e72b375d089a2dd6c74498220b7295f16e9bff41bfe03e50d33bac75df354e52"
+    },
+    {
+      "path": "app-fixed/build.log",
+      "bytes": 1288,
+      "sha256": "f1b677739e4a94c158eeb5f73e448073ad3927f8d0ad010b6e764d32ce765282"
+    },
+    {
+      "path": "app-fixed/effective-env.txt",
+      "bytes": 151,
+      "sha256": "1bf04aa09a1c0eab22908721173d2e7ee2323d3c17dae8064db3f49b27599b35"
+    },
+    {
+      "path": "app-fixed/run-001.stacks",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-001.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-001.stdout",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "app-fixed/run-002.stacks",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-002.stdout",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "app-fixed/run-002.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-003.stacks",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-003.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-003.stdout",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "app-fixed/runs.jsonl",
+      "bytes": 4986,
+      "sha256": "b896ca01805aa60209ce51071bfc03483c43fcacf9d61ceed42ebe3f2ce0a1d5"
+    }
+  ]
+}
