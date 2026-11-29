@@ -27,8 +27,9 @@ Reproducibility strip (four blocks):
 
 ## Speaker notes (50 s)
 
-> Four of our cells differ from the paper, and the interesting part is that they
-> have only two causes — both visible in the released workbook.
+> Four cells differ across two tables — two in the headline counts, two in the
+> blocking-bug causes — and they have only two causes, both visible in the
+> released workbook.
 >
 > First: the release ships 83 blocking patches, not 85. The two that are missing
 > are BoltDB bugs, and the paper's own §5.3 names BoltDB#392 and #240 as the only
