@@ -53,7 +53,7 @@ this table together, so every line here must correspond to a real commit.
 | 4 | 2026-11-29 | 张歆海 (B) | `slides: add the S7 page as a copyable pptx` | Presentation |
 | 4 | 2026-11-29 | 郭子嘉 (D) | `slides: add the assembled deck and week-four weekly log` | Presentation |
 | 4 | 2026-11-29 | 辛相天 (A) | `dataset: add figures and extension data for the final report` | Tables, Figures, Traceability |
-
+| 4 | 2026-11-29 | 辛相天 (A) | `slides: add slide 3 and 4 by A` | Presentation |
 
 **Week 4 (11/23 - 11/29).** The rows above are the commits that exist in this window:
 B's two ``slides:`` commits and the deck this row belongs to. **A and C had not pushed
