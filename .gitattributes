@@ -14,3 +14,7 @@ Dockerfile    text eol=lf
 *.yml  text eol=lf
 *.yaml text eol=lf
 *.csv  text eol=lf
+
+# Preserve the exact bytes hashed in the historical evidence manifest.
+repro/grpc-793/app/evidence/2026-11-22-windows/** -text
+repro/grpc-793/app/evidence/2026-11-29-linux/** -text

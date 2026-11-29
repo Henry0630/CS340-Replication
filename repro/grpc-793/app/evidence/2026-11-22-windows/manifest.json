@@ -1,0 +1,360 @@
+{
+  "measurement_date": "2026-11-22",
+  "publication_date": "2026-11-29",
+  "files": [
+    {
+      "path": "app-buggy/build.log",
+      "source": "results/raw/grpc-793/app-buggy/build.log",
+      "bytes": 933,
+      "sha256": "2182b36055b5d95c55af7ae5f18bd30896b3c7afc1fe66c097302685eb1a0943"
+    },
+    {
+      "path": "app-buggy/run-001.stacks",
+      "source": "results/raw/grpc-793/app-buggy/run-001.stacks",
+      "bytes": 519,
+      "sha256": "88923e1207cfd612dcfe6f678f1a4cbad57072b40a92c7279427379977635803"
+    },
+    {
+      "path": "app-buggy/run-001.stderr",
+      "source": "results/raw/grpc-793/app-buggy/run-001.stderr",
+      "bytes": 519,
+      "sha256": "88923e1207cfd612dcfe6f678f1a4cbad57072b40a92c7279427379977635803"
+    },
+    {
+      "path": "app-buggy/run-001.stdout",
+      "source": "results/raw/grpc-793/app-buggy/run-001.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-buggy/run-002.stacks",
+      "source": "results/raw/grpc-793/app-buggy/run-002.stacks",
+      "bytes": 519,
+      "sha256": "16a666bf9faefdcd5bde6b86a31b6378a5894f2ef1b0036253e6c48c96b5a1a6"
+    },
+    {
+      "path": "app-buggy/run-002.stderr",
+      "source": "results/raw/grpc-793/app-buggy/run-002.stderr",
+      "bytes": 519,
+      "sha256": "16a666bf9faefdcd5bde6b86a31b6378a5894f2ef1b0036253e6c48c96b5a1a6"
+    },
+    {
+      "path": "app-buggy/run-002.stdout",
+      "source": "results/raw/grpc-793/app-buggy/run-002.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-buggy/run-003.stacks",
+      "source": "results/raw/grpc-793/app-buggy/run-003.stacks",
+      "bytes": 519,
+      "sha256": "42c4c8f6d571fdf11adf73ce72e349a0ccc3e08eb21e0087273f7019e7b4ac93"
+    },
+    {
+      "path": "app-buggy/run-003.stderr",
+      "source": "results/raw/grpc-793/app-buggy/run-003.stderr",
+      "bytes": 519,
+      "sha256": "42c4c8f6d571fdf11adf73ce72e349a0ccc3e08eb21e0087273f7019e7b4ac93"
+    },
+    {
+      "path": "app-buggy/run-003.stdout",
+      "source": "results/raw/grpc-793/app-buggy/run-003.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-buggy/runs.jsonl",
+      "source": "results/raw/grpc-793/app-buggy/runs.jsonl",
+      "bytes": 4521,
+      "sha256": "cf5495174194974677a9ea6317d66815ffdf44314579316f03f4e885c312a78e"
+    },
+    {
+      "path": "app-fixed/build.log",
+      "source": "results/raw/grpc-793/app-fixed/build.log",
+      "bytes": 933,
+      "sha256": "58c6d8968cbd4be2d5233ceb35ab008274e2c6ce2b0e620dfbb2e11bab21ab42"
+    },
+    {
+      "path": "app-fixed/run-001.stacks",
+      "source": "results/raw/grpc-793/app-fixed/run-001.stacks",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-001.stderr",
+      "source": "results/raw/grpc-793/app-fixed/run-001.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-001.stdout",
+      "source": "results/raw/grpc-793/app-fixed/run-001.stdout",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "app-fixed/run-002.stacks",
+      "source": "results/raw/grpc-793/app-fixed/run-002.stacks",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-002.stderr",
+      "source": "results/raw/grpc-793/app-fixed/run-002.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-002.stdout",
+      "source": "results/raw/grpc-793/app-fixed/run-002.stdout",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "app-fixed/run-003.stacks",
+      "source": "results/raw/grpc-793/app-fixed/run-003.stacks",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-003.stderr",
+      "source": "results/raw/grpc-793/app-fixed/run-003.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app-fixed/run-003.stdout",
+      "source": "results/raw/grpc-793/app-fixed/run-003.stdout",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "app-fixed/runs.jsonl",
+      "source": "results/raw/grpc-793/app-fixed/runs.jsonl",
+      "bytes": 4431,
+      "sha256": "848af4c7298a7a7374ce6179c6b0efe3b9ef6590c4fbc6d8af7ff6834226f205"
+    },
+    {
+      "path": "app-detector/build.log",
+      "source": "results/raw/grpc-793/app-detector/build.log",
+      "bytes": 930,
+      "sha256": "0b816afe68ed8832217188e84f20e94ceb76feb37d4b85b9a6267031790f2770"
+    },
+    {
+      "path": "app-detector/run-001.stacks",
+      "source": "results/raw/grpc-793/app-detector/run-001.stacks",
+      "bytes": 513,
+      "sha256": "017b1e360b727d90cdd4b6a32a9e0a54a1e807ff8264b8744a5992619c8d363b"
+    },
+    {
+      "path": "app-detector/run-001.stderr",
+      "source": "results/raw/grpc-793/app-detector/run-001.stderr",
+      "bytes": 513,
+      "sha256": "017b1e360b727d90cdd4b6a32a9e0a54a1e807ff8264b8744a5992619c8d363b"
+    },
+    {
+      "path": "app-detector/run-001.stdout",
+      "source": "results/raw/grpc-793/app-detector/run-001.stdout",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "app-detector/runs.jsonl",
+      "source": "results/raw/grpc-793/app-detector/runs.jsonl",
+      "bytes": 1502,
+      "sha256": "78132f77793ce03103d6433296ec3d1236087c38166915bdf7ae5dc34d1c2852"
+    },
+    {
+      "path": "comparison/app-buggy-1/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-buggy-1/stderr.log",
+      "bytes": 501,
+      "sha256": "82d669e7eb9d21671febd79754bf7ec3ab5a76515df506264d54f72a52cd10a7"
+    },
+    {
+      "path": "comparison/app-buggy-1/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-buggy-1/stdout.log",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "comparison/app-buggy-2/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-buggy-2/stderr.log",
+      "bytes": 501,
+      "sha256": "a63e964a0bbf478b50abaee5e5867e09952c812a02c2f29f09698cd4594e102e"
+    },
+    {
+      "path": "comparison/app-buggy-2/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-buggy-2/stdout.log",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "comparison/app-buggy-3/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-buggy-3/stderr.log",
+      "bytes": 501,
+      "sha256": "8f7515bb6970d1e268dea45fa4e21a6f1a21e56a302c5d8a9985fffa60f79076"
+    },
+    {
+      "path": "comparison/app-buggy-3/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-buggy-3/stdout.log",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "comparison/app-detector-1/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-detector-1/stderr.log",
+      "bytes": 501,
+      "sha256": "a63e964a0bbf478b50abaee5e5867e09952c812a02c2f29f09698cd4594e102e"
+    },
+    {
+      "path": "comparison/app-detector-1/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-detector-1/stdout.log",
+      "bytes": 132,
+      "sha256": "9bc8c716da4a229ff7d4c32bda6d2fd6bf2cdada9b321ee4978e20e155fa35a3"
+    },
+    {
+      "path": "comparison/app-fixed-1/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-fixed-1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/app-fixed-1/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-fixed-1/stdout.log",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "comparison/app-fixed-2/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-fixed-2/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/app-fixed-2/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-fixed-2/stdout.log",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "comparison/app-fixed-3/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-fixed-3/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/app-fixed-3/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/app-fixed-3/stdout.log",
+      "bytes": 185,
+      "sha256": "cf7f0d369a3e509533801ac202c65347409864459ff0ecd1975d7c2fe7ab5135"
+    },
+    {
+      "path": "comparison/build-bin-extracted-buggy.exe.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/build-bin-extracted-buggy.exe.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/build-bin-extracted-fixed.exe.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/build-bin-extracted-fixed.exe.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/extracted-buggy-1/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-buggy-1/stderr.log",
+      "bytes": 495,
+      "sha256": "ae6cd029de8e45be87e563653b2c46bc553c60552cb7f863de988ab7f5349b52"
+    },
+    {
+      "path": "comparison/extracted-buggy-1/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-buggy-1/stdout.log",
+      "bytes": 197,
+      "sha256": "1c38103516044aca1b89c4e6a7efe8ec0757cb70482c086982c6f8df729481e6"
+    },
+    {
+      "path": "comparison/extracted-buggy-2/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-buggy-2/stderr.log",
+      "bytes": 495,
+      "sha256": "ae6cd029de8e45be87e563653b2c46bc553c60552cb7f863de988ab7f5349b52"
+    },
+    {
+      "path": "comparison/extracted-buggy-2/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-buggy-2/stdout.log",
+      "bytes": 197,
+      "sha256": "1c38103516044aca1b89c4e6a7efe8ec0757cb70482c086982c6f8df729481e6"
+    },
+    {
+      "path": "comparison/extracted-buggy-3/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-buggy-3/stderr.log",
+      "bytes": 495,
+      "sha256": "990d25386a611652237830bc78ac7855ca5bae35e1c2aadcba54be3944ffbb40"
+    },
+    {
+      "path": "comparison/extracted-buggy-3/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-buggy-3/stdout.log",
+      "bytes": 197,
+      "sha256": "1c38103516044aca1b89c4e6a7efe8ec0757cb70482c086982c6f8df729481e6"
+    },
+    {
+      "path": "comparison/extracted-detector-1/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-detector-1/stderr.log",
+      "bytes": 495,
+      "sha256": "ae6cd029de8e45be87e563653b2c46bc553c60552cb7f863de988ab7f5349b52"
+    },
+    {
+      "path": "comparison/extracted-detector-1/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-detector-1/stdout.log",
+      "bytes": 197,
+      "sha256": "1c38103516044aca1b89c4e6a7efe8ec0757cb70482c086982c6f8df729481e6"
+    },
+    {
+      "path": "comparison/extracted-fixed-1/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-fixed-1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/extracted-fixed-1/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-fixed-1/stdout.log",
+      "bytes": 381,
+      "sha256": "d0b13050ab5501655cc696527c185a22817a972efcef3022bf35dcd7c31dc633"
+    },
+    {
+      "path": "comparison/extracted-fixed-2/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-fixed-2/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/extracted-fixed-2/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-fixed-2/stdout.log",
+      "bytes": 381,
+      "sha256": "d0b13050ab5501655cc696527c185a22817a972efcef3022bf35dcd7c31dc633"
+    },
+    {
+      "path": "comparison/extracted-fixed-3/stderr.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-fixed-3/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "comparison/extracted-fixed-3/stdout.log",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/extracted-fixed-3/stdout.log",
+      "bytes": 381,
+      "sha256": "d0b13050ab5501655cc696527c185a22817a972efcef3022bf35dcd7c31dc633"
+    },
+    {
+      "path": "comparison/run_local.sh",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/run_local.sh",
+      "bytes": 2630,
+      "sha256": "7516c73872c03c4754459083e8dfdf33126f3140886a0f5a5851487f300280de"
+    },
+    {
+      "path": "comparison/summary.txt",
+      "source": "results/raw/grpc-793/extracted-go1.12-local/summary.txt",
+      "bytes": 770,
+      "sha256": "5d6d9c15e4033a926aca5c91a3d8645a27577c924a99ec341eaccb93d4fc112e"
+    }
+  ]
+}

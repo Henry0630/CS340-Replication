@@ -1,0 +1,17 @@
+date_utc: 2026-11-22T11:33:07Z
+variant: buggy
+go: go version go1.12.17 windows/amd64
+goos=windows goarch=amd64
+GO111MODULE=off GOPATH=unset
+CGO_ENABLED=0 GOMAXPROCS=4
+gcc: gcc.exe (x86_64-posix-sjlj-rev0, Built by MinGW-W64 project) 8.1.0
+uname: MINGW64_NT-10.0-26200 ÃÏ—° 3.6.10-5a1665c8.x86_64 2026-09-28 10:40 UTC x86_64 Msys
+image_ref: unknown
+image_id: unknown
+base_image_digest: unknown
+resolved_upstream: grpc-go 7c6103d142da5fd11a36964c3a42cf698056b00b; golang.org/x/net 6a513affb38dc9788b449d59ffed099b8de18fa0; github.com/golang/protobuf c3cefd437628a0b7d31b34fe44b3a7a540e98527
+resolved google.golang.org/grpc @ 7c6103d142da5fd11a36964c3a42cf698056b00b
+resolved golang.org/x/net @ 6a513affb38dc9788b449d59ffed099b8de18fa0
+resolved github.com/golang/protobuf @ c3cefd437628a0b7d31b34fe44b3a7a540e98527
+building cs340/grpc793 with go version go1.12.17 windows/amd64
+built /f/workspace/.tmp/out-app-det/harness-binary.exe

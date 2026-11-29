@@ -1,0 +1,11 @@
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [semacquire]:
+sync.runtime_SemacquireMutex(0xc0000840c4, 0x0)
+	F:/workspace/.tmp/go1.12.17/go/src/runtime/sema.go:71 +0x44
+sync.(*Mutex).Lock(0xc0000840c0)
+	F:/workspace/.tmp/go1.12.17/go/src/sync/mutex.go:134 +0x110
+main.(*server).GracefulStop(0xc0000840c0)
+	F:/workspace/.tmp/gopath-extracted/src/cs340/extracted-buggy/main.go:56 +0x27a
+main.main()
+	F:/workspace/.tmp/gopath-extracted/src/cs340/extracted-buggy/main.go:83 +0x1c9
