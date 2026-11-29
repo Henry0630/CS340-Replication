@@ -3,6 +3,7 @@ results/raw/
 *.log
 *.jsonl
 !repro/**/runs.jsonl
+!repro/grpc-793/app/evidence/**/*.log
 
 # python
 __pycache__/

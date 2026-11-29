@@ -10,6 +10,14 @@ permissions:
   contents: read
 
 jobs:
+  launcher-tests:
+    name: offline-regression-tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check dataset and container launcher without external services
+        run: python3 -m unittest discover -s tests -v
+
   repro:
     name: repro-${{ matrix.candidate }}
     runs-on: ubuntu-latest

@@ -17,7 +17,7 @@ The data-pipeline work is a cross-role prerequisite implemented at the user's
 request, even though the original role table assigned the pipeline to A.
 It does not transfer ownership of A's subsequent statistical analysis to C.
 
-## Validation performed
+## Week-one validation performed
 
 - The 12 existing data-pipeline tests pass; the workbook hash is verified.
 - Candidate IDs, commit hashes, source rows, patch-size limits, and reproduction
@@ -27,11 +27,33 @@ It does not transfer ownership of A's subsequent statistical analysis to C.
 - The new documents use English text and resolve their local links.
 - No Go/Docker build, real bug reproduction, or detector run is claimed.
 
+## Final-week work (2026-11-23 to 2026-11-29)
+
+- Update [the application results report](../repro/week3-results.md) with the
+  four requested items: target, attempted steps, reproducible next step, and
+  extension status. Preserve November 22 as the local measurement date.
+- Publish [59 original text evidence files and their SHA-256 manifest](../repro/grpc-793/app/evidence/2026-11-22-windows/README.md),
+  making the existing Windows results reviewable without access to this machine.
+- Diagnose and fix lost CLI arguments when the application runner re-enters
+  Docker. The regression test first failed for buggy, fixed, and detector
+  invocations, and checks an output path containing spaces as well.
+- Add the offline regression suite to the reproducer workflow. Linux application
+  results remain pending until actual CI logs are available; mock tests do not
+  count as application measurements.
+- Local validation: all 14 unit tests pass; the table pipeline reproduces its
+  existing documented differences; all 59 archived files match their originals
+  and manifest hashes; all 7 application JSONL rows agree with the raw outputs.
+- Extension: **protocol defined, runs pending** for both Go 1.21.13 and 1.22.4.
+  Published environment smoke tests are not loop-capture experiments. Claim 3
+  remains inconclusive for application-level detector coverage.
+
 ## AI assistance
 
 Codex assisted with the data scripts, tests, source inspection, candidate
 selection, experiment specification, and document drafting under the member's
-direction. This disclosure should be incorporated into the final report's AI
+direction. In the final week it also assisted with evidence archival, launcher
+diagnosis and repair, regression checks, and the status update. This disclosure
+should be incorporated into the final report's AI
 usage statement. AI assistance is not evidence that an experiment was executed.
 
 ## Remaining team workflow
@@ -39,5 +61,6 @@ usage statement. AI assistance is not evidence that an experiment was executed.
 D owns `docs/weekly-log.md` and the canonical claims text on `d-report`.
 Reconcile their descriptions with these actual contributions and commit
 subjects during review. B reviews C according to the review rotation. A PR
-and the required reviewer decision precede merging into main. Runtime work
-continues in week two after the experiment environment has been verified.
+and the required reviewer decision precede merging into main. The final-week
+submission is prepared on `c-repro`; the Linux application result must be
+updated from the real workflow output before it is described as measured.

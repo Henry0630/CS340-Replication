@@ -1,0 +1,5 @@
+WORKLOAD: initialising grpc server
+WORKLOAD: first GracefulStop
+WORKLOAD: first GracefulStop returned
+WORKLOAD: second GracefulStop
+ORACLE: grpc-793 fixed: second GracefulStop returned

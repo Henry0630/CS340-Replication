@@ -259,6 +259,12 @@ and every other setting are held fixed.
 **Status.** Planned. B builds and pins the images, C runs the comparison. No
 extension result is claimed in this report.
 
+**Final-week audit (2026-11-29).** Protocol defined, runs pending for both
+Go 1.21.13 and Go 1.22.4. The environment measurements are smoke tests, not
+the loop-capture comparison. The [updated C report](../repro/week3-results.md)
+records the remaining steps and links the archived November 22 application
+evidence; none of those mutex-deadlock trials is an extension experiment.
+
 ## Rule
 
 A number may only appear in the report if it appears in this file, with a

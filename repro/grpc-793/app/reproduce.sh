@@ -67,6 +67,10 @@ RUNS=""
 TIMEOUT=""
 OUTPUT=""
 
+# The host parses these options before re-executing the runner in Docker.
+# Keep the original argument boundaries, including output paths with spaces.
+ORIGINAL_ARGS=("$@")
+
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --variant)
@@ -154,7 +158,7 @@ if [ "${CS340_IN_CONTAINER:-}" != "1" ]; then
         -e CS340_BASE_DIGEST="${BASE_DIGEST:-unknown}" \
         -e CS340_BASE_IMAGE_REF="${CS340_BASE_IMAGE_REF:-debian:bookworm-slim}" \
         -v "$REPO_ROOT:/repo" -w /repo "$IMAGE" \
-        bash "repro/grpc-793/app/reproduce.sh" "$@"
+        bash "repro/grpc-793/app/reproduce.sh" "${ORIGINAL_ARGS[@]}"
 fi
 
 # ---------------------------------------------------------------------------

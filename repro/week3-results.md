@@ -2,6 +2,55 @@
 
 Owner: Haotong Xie (1230022122), role C.
 
+## Final-week update (2026-11-23 to 2026-11-29)
+
+### 1. Target bug
+
+The target remains `grpc/grpc-go#793`: calling `GracefulStop()` twice can
+self-deadlock on the server mutex. The upstream repository is
+<https://github.com/grpc/grpc-go>. The buggy checkout is
+`7c6103d142da5fd11a36964c3a42cf698056b00b`; the fixed control is
+`5a547ed72c09faf4050739d54caea1d51f4d276d`. The application harness imports the
+real grpc package and calls `grpc.NewServer()`, rather than copying the method.
+It exercises shutdown without listeners or active RPCs, not production traffic.
+
+### 2. Attempt and evidence
+
+Source retrieval, dependency resolution, compilation, and local execution
+completed on **2026-11-22**, using Windows/amd64, Go 1.12.17, GOPATH mode and
+`CGO_ENABLED=0`. The recorded outcomes are buggy 3/3 deadlocks, fixed 3/3 normal
+completions, and one detector trial reporting a deadlock. These are historical
+measurements, not new November 29 runs. This week's work audits and publishes
+the previously ignored logs in the [evidence archive](grpc-793/app/evidence/2026-11-22-windows/README.md).
+The Linux container measurement remains pending until an actual CI run is checked.
+
+### 3. Current obstacle and next reproducible step
+
+The Docker launcher consumes its arguments with `shift`, then originally
+passed the now-empty `"$@"` into the container. A mock-Docker check on November 29
+confirmed that `--variant`, `--mode`, `--runs`, `--timeout`, and `--output` were
+all missing from the forwarded command. This is a launcher defect, not an
+upstream dependency/build failure. The launcher now preserves the argument array
+before parsing and forwards it unchanged. The regression test reproduced the
+failure in all three run configurations before the fix; it needs neither Docker nor Go.
+After the fix, all 14 tests pass with `python -m unittest discover -s tests -v`.
+Next run the existing `grpc-793-app` CI job and retain its measured logs and
+image ID. A feature-branch push alone does not trigger the current workflow;
+opening/updating a PR does. Record a real CI failure if the run cannot finish.
+
+### 4. Extension status
+
+**Protocol defined, runs pending.** Go 1.21.13 and Go 1.22.4 images have environment
+measurements, but neither has recorded results for the planned loop-capture
+comparison. Environment smoke tests do not count as extension experiments.
+The next step is to select a loop-capture workload, keep its source/input fixed,
+record the effective language version and compiler settings, and run both arms.
+The mutex bug `grpc-793` is not that workload. No extension outcome is claimed;
+Claim 3 also remains inconclusive because one application-level bug cannot
+establish the paper's detector coverage.
+
+## Historical week-three experiment (2026-11-22)
+
 Scope: one blocking bug, `grpc-793` (row 79 of the blocking sheet; fixing commit
 `5a547ed72c09faf4050739d54caea1d51f4d276d`, pre-fix checkout
 `7c6103d142da5fd11a36964c3a42cf698056b00b`). Two workloads are compared:
@@ -15,7 +64,8 @@ Scope: one blocking bug, `grpc-793` (row 79 of the blocking sheet; fixing commit
 No number in this document is an estimate: every row below was produced by a
 command and checked in its recorded output (`runs.jsonl` for the
 application-level rows; the extracted-model re-run logged one summary line per
-trial, kept with the local evidence under `results/raw/grpc-793/`).
+trial). The November 22 logs are now preserved in the
+[versioned evidence archive](grpc-793/app/evidence/2026-11-22-windows/README.md).
 
 ## Status
 
@@ -70,12 +120,12 @@ fatal error: all goroutines are asleep - deadlock!
 google.golang.org/grpc.(*Server).GracefulStop(...)
 	.../google.golang.org/grpc/server.go:801
 main.main()
-	.../cs340/grpc793/main.go:19
+	.../cs340/grpc793/main.go:25
 ```
 
 Wall times: buggy 1.198 s / 0.174 s / 0.164 s; fixed 0.270 s / 0.152 s /
-0.149 s; detector 1.049 s. The first buggy trial includes the interpreter's
-first runtime start-up, not a different behaviour.
+0.149 s; detector 1.049 s. The logs do not isolate the cause of the first-trial
+timing difference; no performance conclusion is drawn from these durations.
 
 The extracted model was rebuilt under the same Go 1.12.17 toolchain by copying
 `repro/grpc-793/harness/{buggy,fixed}/main.go` into a GOPATH and running the
@@ -122,7 +172,7 @@ The digest for the pending `grpc-793-app` build still needs to be recorded.
 
 ## Canonical evidence (to be produced by CI)
 
-When `c-repro` is pushed, the `grpc-793-app` job builds
+On a pull request (or a main-branch push/manual dispatch), the `grpc-793-app` job builds
 `docker/legacy/Dockerfile`, runs the three invocations above inside
 `cs340-legacy:go1.12`, and uploads the `week3-grpc-793-application` workflow
 artifact. The artifact keeps only `runs.jsonl`, `build.log`,

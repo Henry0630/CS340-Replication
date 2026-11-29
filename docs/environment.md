@@ -25,6 +25,20 @@ every member's machine. If they differ, the counting logic is wrong.
 
 ## L2 — reproduction and detector experiments (measured)
 
+### Role C local evidence audit (2026-11-29)
+
+The grpc-793 application and same-toolchain model comparison were measured on
+**2026-11-22**, on Windows/amd64 with Go 1.12.17, `CGO_ENABLED=0`, GOPATH mode
+and no Docker container. Image digest: **not applicable**. Their historical
+logs and SHA-256 manifest are now [versioned here](../repro/grpc-793/app/evidence/2026-11-22-windows/README.md).
+Old logs do not contain the later `effective-env.txt` or all newer JSONL fields;
+these have not been filled in retrospectively. The November 29 mock-Docker
+regression test verifies launcher arguments only, not a Go experiment.
+The Linux/Go 1.12.17/CGO=1 application measurement and its own image ID remain
+pending verification through the `grpc-793-app` workflow job.
+
+### Previously measured container environment
+
 Measured 2026-11-14 by `docker/verify.sh` in CI; raw block:
 `results/ci/env-L2-20261114T1116Z.md`. Re-run: Actions → *environment* →
 "Re-run all jobs".
