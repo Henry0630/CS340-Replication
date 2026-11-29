@@ -1,6 +1,11 @@
 # Role C contribution record
 
-Member: Haotong Xie. Student ID: 1230022122. GitHub: Nobody325sun.
+Member: Haotong Xie. Student ID: 1230022122. GitHub: StrongmanWhite.
+
+Account confirmed for the final-week submission on 2026-11-29. GitHub resolves
+the existing student-email commits to StrongmanWhite even where their Git
+author display name is Nobody325sun. Preserve the published commit history;
+new commits use the confirmed account name.
 
 This note is evidence for D's canonical weekly log and contribution statement.
 It records completed work and remaining experiment scope without changing
