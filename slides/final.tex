@@ -1,0 +1,277 @@
+% Group 5 master deck -- slides/final.pdf
+% Compile with:  ~/.local/bin/tectonic -X compile slides/final.tex --outdir <dir>
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage[paperwidth=13.333in,paperheight=7.5in,margin=0.55in]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{ragged2e}
+
+\definecolor{navy}{HTML}{1F3354}
+\definecolor{ice}{HTML}{9EC5E8}
+\definecolor{pale}{HTML}{C6D6E6}
+\definecolor{grey}{HTML}{555F6D}
+\definecolor{light}{HTML}{EEF2F7}
+\definecolor{rule}{HTML}{C9D3DE}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\head}[4]{%
+\noindent\colorbox{navy}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{3pt}\color{white}%
+    {\footnotesize\bfseries\color{ice}#1}\hspace{12pt}{\parbox{6.9in}{\Large\bfseries #2}}%
+    \hfill\begin{tabular}[b]{@{}r@{}}%
+      {\footnotesize\color{pale}#3}\\[-3pt]{\footnotesize\color{pale}#4}\end{tabular}%
+    \vspace{3pt}}}%
+\vspace{12pt}}
+
+\newcommand{\foot}[2]{%
+\vfill
+{\color{rule}\hrule height 0.7pt}\vspace{5pt}%
+{\footnotesize\color{grey}#1\hfill Group 5 \textperiodcentered{} CS340 replication \textperiodcentered{} 2026-12-01\hspace{22pt}#2}}
+
+\newcommand{\panel}[1]{%
+\noindent\colorbox{light}{%
+  \parbox{\dimexpr\paperwidth-1.1in-2\fboxsep\relax}{\vspace{5pt}#1\vspace{5pt}}}%
+\vspace{6pt}}
+
+\begin{document}
+\pagecolor{white}
+
+% ------------------------------------------------------------------ 1 title
+{\pagecolor{navy}\color{white}
+\vspace*{1.15in}
+{\fontsize{34}{40}\selectfont\bfseries Reproducing the Go Concurrency-Bug Study}\par
+\vspace{0.12in}
+{\Large\color{pale} Tu et al., ASPLOS 2019 \textperiodcentered{} level-1 tables, level-2 detector runs, one extension}\par
+\vspace{0.55in}
+{\Large Group 5}\par
+\vspace{0.12in}
+{\large 辛相天 1240006592 \quad \textperiodcentered{} 张歆海 1240012291 \quad \textperiodcentered{} 谢昊桐 1230022122 \quad \textperiodcentered{} 郭子嘉 1240015875}\par
+\vspace{0.55in}
+{\color{ice} CS340 \quad \textperiodcentered{} 2026-12-01}\par
+\vfill
+{\footnotesize\color{pale} Every number in this deck is in the repository: report/main.pdf, docs/claims.md, results/tables/, results/ci/, repro/.}\par
+\vspace{0.12in}
+}
+\newpage
+\pagecolor{white}
+
+% ------------------------------------------------------------------ 2
+\head{S2}{Problem and scope}{郭子嘉}{0:20 -- 1:00 \quad (40 s)}
+The paper studies 169 concurrency bugs in six Go projects and asks two things:
+\begin{itemize}\item[-2pt] \itemsep2pt
+  how the bugs break down by taxonomy (blocking / non-blocking, shared-memory / message-passing) and by cause;
+  how often Go's own detectors find them --- deadlock detector 2/21, race detector 10/20.
+\end{itemize}
+\vspace{6pt}
+\par
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Level} & \textbf{What we do} & \textbf{Artefact in the repository} \\
+\midrule
+L1 --- statistics & recompute the released workbook and compare cell by cell with the paper & \texttt{scripts/parse\_dataset.py} $\rightarrow$ \texttt{results/tables/*.csv} \\
+L2 --- reproduction & rebuild selected bugs at their buggy commits and record what the detectors report & \texttt{repro/*/} --- harness, logs, notes \\
+Extension & the same bug under Go 1.21 and Go 1.22 (loop-variable semantics) & protocol written, runs pending \\
+\bottomrule
+\end{tabularx}
+\foot{Dataset: upstream commit \texttt{f2655063a2278cff64a51121b73801eda05fdcfa}, sha256 \texttt{a0e5f010\ldots}}{2 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 3
+\head{S3}{The three claims we test}{郭子嘉}{1:00 -- 1:40 \quad (40 s)}
+\par
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Claim} & \textbf{Question} & \textbf{Paper's answer} \\
+\midrule
+C1 --- taxonomy & Do the bug counts match the paper, cell by cell? & 85 blocking \textperiodcentered{} 86 non-blocking \textperiodcentered{} 105 shared \textperiodcentered{} 66 message \\
+C2 --- causes & Why do four of our cells differ? & the release ships 83 blocking patches, not 85 \\
+C3 --- detector gap & How often do Go's own detectors catch these bugs? & deadlock 2/21 \textperiodcentered{} race 10/20 \\
+\bottomrule
+\end{tabularx}
+\vspace{8pt}
+\par
+\panel{
+\textbf{Our verdicts}\\[3pt]
+C1 \quad \textbf{supported} --- under the paper's own assignment convention every cell of Tables 5, 6 and 7 matches.\\[3pt]
+C2 \quad \textbf{supported} --- the four differing cells have exactly two causes, both visible in the released workbook.\\[3pt]
+C3 \quad \textbf{supported in the paper, inconclusive for us} --- our runs cover three extracted models, not whole applications.
+}
+\foot{\texttt{docs/claims.md} \textperiodcentered{} report/main.pdf \S5}{3 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 4
+\head{S4}{Level 1: the tables reproduce}{辛相天}{1:40 -- 2:25 \quad (45 s)}
+\par
+\begin{tabularx}{\textwidth}{@{}l r r l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Paper} & \textbf{Ours} & \textbf{Status} & \textbf{Cause of the difference} \\
+\midrule
+Blocking bugs & 85 & 83 & $\triangle$ \ $-2$ & two BoltDB rows carry an issue id, not a commit hash \\
+Non-blocking bugs & 86 & 86 & $\surd$ & --- \\
+Shared-memory & 105 & 105 & $\surd$ & the $+1$ from the double-labelled row cancels the $-1$ \\
+Message-passing & 66 & 65 & $\triangle$ \ $-1$ & same two rows \\
+\bottomrule
+\end{tabularx}
+\vspace{8pt}
+\par
+\panel{
+\textbf{The two causes}\\[3pt]
+1.\quad The release ships 83 blocking patches. The paper's own \S5.3 names \texttt{BoltDB\#392} and \texttt{BoltDB\#240} --- the only blocking bugs its detector catches.\\[3pt]
+2.\quad \texttt{kubernetes\#11298} is labelled both shared and message, and both wait and channel-with-lock. The paper assigns one cause.\\[3pt]
+So the deltas are a property of the released data, not of our counting --- and the parser prints both flags on every run.
+}
+\foot{\texttt{results/tables/*.csv} \textperiodcentered{} \texttt{tables\_check.md} \textperiodcentered{} make tables}{4 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 5
+\head{S5}{Environment and reproducibility}{张歆海}{2:25 -- 3:00 \quad (35 s)}
+\par
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Block} & \textbf{Value} \\
+\midrule
+Go image (main) & \texttt{golang@sha256:0c02666907\ldots} $\rightarrow$ \texttt{go1.22.4 linux/amd64} \\
+Extension image & \texttt{golang@sha256:c6a5b9308b\ldots} $\rightarrow$ \texttt{go1.21.13 linux/amd64} \\
+Legacy toolchain & \texttt{go1.12.17}, \texttt{GO111MODULE=off}, \texttt{GOPATH=/work/gopath} $\rightarrow$ \texttt{github.com/boltdb/bolt v1.3.1} builds unmodified \\
+Clean machine & GitHub Actions \texttt{ubuntu-22.04}, raw blocks committed under \texttt{results/ci/} \\
+\bottomrule
+\end{tabularx}
+\vspace{8pt}
+\par
+\panel{
+\textbf{Why the legacy layer matters}\\[3pt]
+The 2015--2018 revisions predate Go modules, so they cannot be built with Go 1.22 as they stand. Rather than patching
+upstream source, \texttt{docker/legacy/} pins an old compiler and rebuilds a GOPATH workspace from a manifest, so the
+upstream tree is never modified. The script prints the resolved commit for every target, which is what the report cites.
+}
+\foot{\texttt{docs/environment.md} \textperiodcentered{} \texttt{results/ci/} \textperiodcentered{} make verify}{5 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 6
+\head{S6}{Level 2: three extracted models}{谢昊桐}{3:00 -- 3:30 \quad (30 s)}
+\par
+\begin{tabularx}{\textwidth}{@{}l r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model} & \textbf{Symptom trials} & \textbf{Fixed control} & \textbf{Runtime deadlock report} \\
+\midrule
+\texttt{grpc-793} & 3/3 & 3/3 completed & none \\
+\texttt{docker-256} & 3/3 & 3/3 completed & none \\
+\texttt{grpc-1424} & 3/3 & 3/3 completed & \texttt{deadlock\_reported} \\
+\bottomrule
+\end{tabularx}
+\vspace{8pt}
+\par
+\panel{
+\textbf{What this does and does not show}\\[3pt]
+The symptom reproduces in every trial and the fix removes it, so the harness works end to end.\\[3pt]
+These are \emph{extracted models}: the relevant upstream synchronisation, with the surrounding application
+dependencies replaced. They are not whole applications, so they cannot estimate the paper's Table~8 coverage --- and in
+\texttt{grpc-1424} the harness blocks its last goroutine, which can make the runtime report a deadlock although the
+original symptom is a goroutine leak.
+}
+\foot{\texttt{repro/week2-results.md} \textperiodcentered{} \texttt{repro/*/notes.md} \textperiodcentered{} CI run 43679686655}{6 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 7  (S7 by 张歆海)
+\head{S7}{Critical analysis: four differing cells, two data causes}{张歆海}{3:30 -- 4:20 \quad (50 s)}
+\par
+\begin{tabularx}{\textwidth}{@{}l r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Item} & \textbf{Paper} & \textbf{Ours} & \textbf{Cause} \\
+\midrule
+Blocking bugs & 85 & \textbf{83} & 2 BoltDB patches absent from the release \\
+Message passing & 66 & \textbf{65} & same two rows \\
+Shared memory & 105 & 105 & $+1$ double label cancels $-1$ missing row \\
+Non-blocking & 86 & 86 & --- \\
+\bottomrule
+\end{tabularx}
+\vspace{5pt}
+\begin{itemize}\itemsep1pt\itemindent0pt
+  \item \texttt{kubernetes\#11298}: labelled \textbf{both} shared \emph{and} message, \emph{both} wait \emph{and} channel-with-lock $\rightarrow$ the paper assigns a single cause.
+  \item Paper \S5.3 itself names the two absent bugs: \texttt{BoltDB\#392}, \texttt{BoltDB\#240}.
+\end{itemize}
+\vspace{4pt}
+\par
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Reproducibility strip} & \textbf{Value} \\
+\midrule
+Go image & \texttt{golang@sha256:0c02666907\ldots} $\rightarrow$ go1.22.4 \\
+Extension image & \texttt{golang@sha256:c6a5b9308b\ldots} $\rightarrow$ go1.21.13 \\
+Legacy toolchain & go1.12.17 \textperiodcentered{} \texttt{pre-modules: yes} \textperiodcentered{} \texttt{LEGACY BUILD OK} \\
+Clean machine & GitHub Actions \texttt{ubuntu-22.04}, artifacts in \texttt{results/ci/} \\
+\bottomrule
+\end{tabularx}
+\foot{\texttt{slides/S7-critical-analysis.md} \textperiodcentered{} \texttt{slides/S7-critical-analysis.pptx}}{7 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 8
+\head{S8}{What is still missing}{谢昊桐}{4:20 -- 4:45 \quad (25 s)}
+\textbf{Claim 3 stays inconclusive on our side, and we say exactly where the line is.}
+\vspace{6pt}
+\par
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.95in} >{\raggedright\arraybackslash}p{3.85in} >{\raggedright\arraybackslash}p{3.65in}@{}}
+\toprule
+\textbf{Wanted} & \textbf{Have} & \textbf{Missing} \\
+\midrule
+Whole-application rebuild of a blocking bug & legacy toolchain that builds the pre-modules trees & one bug rebuilt as the complete application and triggered \\
+Detector coverage over 15--20 bugs & 3 extracted models & the application-level runs \\
+Extension (Go 1.21 vs 1.22) & protocol, pinned images & the two runs \\
+\bottomrule
+\end{tabularx}
+\vspace{8pt}
+\par
+\panel{
+We report the negative result rather than an estimate: quoting a coverage figure before the application-level runs
+exist would be presenting an estimate as a measurement.
+}
+\foot{\texttt{repro/week3-results.md} \textperiodcentered{} report/main.pdf \S6 Limitations}{8 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 9
+\head{S9}{Conclusion}{郭子嘉}{4:45 -- 5:00 \quad (15 s)}
+{\LARGE\bfseries\color{navy} Partially reproduced.}\par
+\vspace{6pt}
+The level-1 statistics reproduce exactly under the paper's own assignment convention, and every difference is traced
+to two documented properties of the released dataset. The level-2 harness now runs end to end on three extracted
+models; application-level detector coverage and the extension remain unmeasured, and the report says so in its
+limitations.
+\vspace{6pt}
+\par
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Member} & \textbf{Owns} \\
+\midrule
+辛相天 1240006592 & data pipeline and the cell-by-cell table check \\
+张歆海 1240012291 & pinned environment, CI measurement, the critical-analysis page \\
+谢昊桐 1230022122 & reproducers, the detector runs, the extension protocol \\
+郭子嘉 1240015875 & claims, report, weekly log, this deck \\
+\bottomrule
+\end{tabularx}
+\foot{\texttt{report/main.pdf} \textperiodcentered{} \texttt{docs/weekly-log.md} \textperiodcentered{} \texttt{docs/team\_division.md}}{9 / 10}
+\newpage
+
+% ------------------------------------------------------------------ 10
+\head{S10}{Backup: anchors for Q\&A}{Group 5}{not presented}
+\par
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{If asked} & \textbf{Answer} \\
+\midrule
+Why does shared memory still match at 105? & the \texttt{kubernetes\#11298} double label adds one to shared and one to message, so the shared total absorbs the missing BoltDB Mutex row \\
+Why are two rows missing? & they exist in the workbook but carry an issue id instead of a commit hash, so no patch can be bound; paper \S5.3 names both \\
+Can anyone rebuild this? & digests + \texttt{make verify} + the raw blocks under \texttt{results/ci/} \\
+Is the detector coverage measured? & no --- only three extracted models; the paper's 2/21 and 10/20 remain the paper's figures \\
+\bottomrule
+\end{tabularx}
+\foot{CS340-QA备答.pdf \textperiodcentered{} \texttt{docs/claims.md}}{10 / 10}
+
+\end{document}

@@ -49,8 +49,16 @@ this table together, so every line here must correspond to a real commit.
 | 2 | 2026-11-14 | 辛相天 (A) | `dataset: verify all recomputed tables cell by cell against paper` | Tables, Deviations |
 | 2 | 2026-11-15 | 辛相天 (A) | `dataset: add deviations table and BoltDB gap analysis` | Deviations |
 | 3 | 2026-11-22 | 辛相天 (A) | `dataset: verify all recomputed tables cell by cell and add extracted model note` | Tables, Deviations |
+| 4 | 2026-11-27 | 张歆海 (B) | `slides: add S7 critical-analysis page and speaker notes` | Presentation |
+| 4 | 2026-11-29 | 张歆海 (B) | `slides: add the S7 page as a copyable pptx` | Presentation |
+| 4 | 2026-11-29 | 郭子嘉 (D) | `slides: add the assembled deck and week-four weekly log` | Presentation |
 
 
+**Week 4 (11/23 - 11/29).** The rows above are the commits that exist in this window:
+B's two ``slides:`` commits and the deck this row belongs to. **A and C had not pushed
+anything into this window when the deck was assembled (2026-11-29 15:00)**, so there are no rows for
+them yet - and both are still needed: every member needs at least one commit carrying their student
+id and full name before Sunday 23:59, and a missed week cannot be recovered.
 ### Completeness note
 
 
