@@ -1,47 +1,43 @@
 # D's speaking script - pages 0, 1, 2 and 9
 
 Speaker: Guo Zijia (1240015875), role D (analysis, report & presentation).
-Deck: ten pages, page numbers are the outline numbers. D owns 0, 1, 2 and 9;
-A owns 3 and 4, C owns 5, 6 and 8, B owns 7.
+Deck: ten pages. D owns 0, 1, 2 and 9; A owns 3 and 4, C owns 5, 6 and 8,
+B owns 7.
 
-D's four pages run **60 seconds in total**: 45 seconds at the opening
-(0:00-0:45) and 15 seconds for the closing (4:45-5:00). Every number spoken
-below points at a file in the repository; the source is repeated in each
-slide's footer.
+D's speaking time is **45 seconds for the opening block** (0:00-0:45) plus
+**15 seconds for the closing** (4:45-5:00) - 60 seconds in total. The
+opening block finishes 15 seconds early so page 3 can start on the minute;
+that slack is deliberate, not a gap.
 
-Files:
-`slides/S0-D.pptx`, `slides/S1-D.pptx`, `slides/S2-D.pptx`, `slides/S9-D.pptx`
-(built by `slides/build_d_pages.py`, which fails the build if any text would
-overflow its box).
+Every number spoken below points at a file in the repository; the source is
+repeated in each slide's footer.
+
+Files: `slides/S0-D.pptx`, `slides/S1-D.pptx`, `slides/S2-D.pptx`,
+`slides/S9-D.pptx` (built by `slides/build_d_pages.py`, which fails the
+build if any text would overflow its box).
 
 ---
 
-## S0 - Title (10 s, 0:00-0:10)
+## S0 - Title (8 s, 0:00-0:08)
 
-**Script**
-
-> Good morning - we are Group 5.
-> We replicated Tu et al.'s ASPLOS 2019 study of concurrency bugs in Go.
-> Does the paper's story survive a rerun?
+> Good morning. We are Group 5.
+> We replicated Tu et al.'s ASPLOS 2019 study of Go concurrency bugs.
+> Our question: does the paper survive a rerun?
 
 **Sources:** `report/main.tex` · `docs/team_division.md` · `docs/claims.md`
 
 **Q&A detail.** Paper: Tu, Liu, Song, Zhang, *Understanding Real-World
 Concurrency Bugs in Go*, ASPLOS 2019. Our split: A owns the data pipeline and
 the statistics, B the build and run environment, C the bug reproductions and
-the detector runs, D the claims file, the report and this presentation. Every
-number in the deck points at a file in the repository, and each page carries
-its source in the footer.
+the detector runs, D the claims file, the report and this presentation.
 
 ---
 
-## S1 - The problem (19 s, 0:10-0:29)
+## S1 - The problem (20 s, 0:08-0:28)
 
-**Script**
-
-> The paper collected 171 concurrency bugs from six production Go programs.
-> The surprise is the cause split: message passing, not shared memory, causes 49 of the 85 blocking bugs.
-> And Go's own detectors miss most of them - the deadlock detector fires on 2 of 21, the race detector on 10 of 20.
+> The paper collected 171 bugs from six production Go programs.
+> The surprise: message passing, not shared memory, causes 49 of the 85 blocking bugs.
+> And Go's own detectors miss most - deadlock 2 of 21, race 10 of 20.
 
 **Sources:** `scripts/parse_dataset.py` (PAPER[5], PAPER[6]) · `docs/claims.md`,
 Claim 1 and Claim 3 · Tu et al., ASPLOS 2019, Tables 5, 6, 8, 12 ·
@@ -63,13 +59,11 @@ Claim 1 and Claim 3 · Tu et al., ASPLOS 2019, Tables 5, 6, 8, 12 ·
 
 ---
 
-## S2 - Three layers (16 s, 0:29-0:45)
-
-**Script**
+## S2 - Three layers (17 s, 0:28-0:45)
 
 > We split the replication into three layers.
-> Level one recomputes the paper's tables; level two rebuilds the bugs and re-runs the detectors; the extension compares Go 1.21 with 1.22, and that one is still pending.
-> The rule we held to: every level-2 number says whether it came from an extracted model or from the whole application.
+> L1 recomputes the paper's tables; L2 rebuilds the bugs and re-runs the detectors; the Go 1.21 versus 1.22 extension is still pending.
+> Every level-2 number says extracted_model or original_application.
 
 **Sources:** `report/main.tex` §1.3 (scope) · `docs/claims.md` ·
 `docs/environment.md` · `repro/week2-results.md` · `repro/week3-results.md`
@@ -89,11 +83,9 @@ Claim 1 and Claim 3 · Tu et al., ASPLOS 2019, Tables 5, 6, 8, 12 ·
 
 ## S9 - Conclusion (15 s, 4:45-5:00)
 
-**Script**
-
-> Our verdict is partially reproduced.
-> The taxonomy and the fix-strategy counts reproduce exactly; every difference has a named cause in the released data.
-> Our own detector coverage is still unmeasured, which keeps claim three inconclusive on our side.
+> Verdict: partially reproduced.
+> The taxonomy and the fix-strategy counts reproduce exactly; every difference has a named cause.
+> Our detector coverage is unmeasured, so claim three stays inconclusive.
 
 **Sources:** `report/main.tex`, conclusion · `docs/claims.md` (Claim 1,
 Claim 2, Claim 3) · `docs/weekly-log.md`
