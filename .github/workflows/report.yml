@@ -1,0 +1,77 @@
+# Compile the report on a clean runner.
+#
+# Why: no member has a TeX installation locally, so "it compiles" has to be
+# demonstrated somewhere. This job installs XeLaTeX + ctex, builds report/main.tex,
+# and commits the result back into the repository — the PDF then lives next to its
+# source, and the build log is readable without any local toolchain.
+name: report
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "report/**"
+      - ".github/workflows/report.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX Live (XeLaTeX + Chinese support)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk texlive-xetex texlive-lang-chinese \
+            texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended lmodern
+
+      - name: Build report/main.tex
+        id: build
+        working-directory: report
+        shell: bash
+        run: |
+          set +e
+          latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=. main.tex > build.log 2>&1
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "---- tail of build.log ----"
+          tail -40 build.log || true
+          exit 0
+
+      - name: Publish status + log into the repository
+        shell: bash
+        run: |
+          mkdir -p results/ci
+          {
+            echo "# Report build"
+            echo
+            echo "- Commit: \`$(git rev-parse --short HEAD)\`"
+            echo "- Result: **$([ "${{ steps.build.outputs.rc }}" = "0" ] && echo PASS || echo FAIL) (latexmk rc=${{ steps.build.outputs.rc }})**"
+            echo "- PDF present: $([ -f report/main.pdf ] && echo yes || echo no)"
+            echo
+            echo '```'
+            tail -60 report/build.log 2>/dev/null || echo "(no log)"
+            echo '```'
+          } > results/ci/report-build.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/ci/report-build.md
+          if [ -f report/main.pdf ]; then
+            git add -f report/main.pdf
+          fi
+          git commit -m "ci: publish report build status and PDF [skip ci]" || echo "nothing to commit"
+          git push || echo "::warning::could not push the build result"
+
+      - name: Fail the job when the build failed
+        if: steps.build.outputs.rc != '0'
+        run: |
+          echo "::error::report did not compile (see results/ci/report-build.md)"
+          exit 1

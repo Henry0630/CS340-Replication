@@ -212,10 +212,33 @@ is unmeasured.
 Quoting a coverage figure of our own before that happens would be an estimate
 presented as a measurement.
 
-**Status.** L2 — three extracted models measured, whole-application runs
-pending. Raw logs are artifacts of the linked `repro` CI run under
-`results/raw/<bug>/`; the observations and scope are recorded in
-`repro/week2-results.md`.
+**Status (2026-11-29).** L2 — three extracted models measured, plus one
+application-level blocking bug measured on Windows and in the canonical Linux
+container. The [Linux run](https://github.com/Henry0630/CS340-Replication/actions/runs/46227420222)
+produced 3/3 buggy timeouts with stacks blocked in `GracefulStop`, 3/3 fixed
+completions, and one detector trial with no automatic deadlock report.
+The [versioned Linux logs](../repro/grpc-793/app/evidence/2026-11-29-linux/README.md)
+and the observations in `repro/week3-results.md` establish this single case.
+They do not estimate coverage across the paper's 21 blocking bugs, so the
+overall Claim 3 verdict remains inconclusive.
+
+**Week-three application-level observation (non-canonical host).** The complete
+grpc-go revision for grpc-793 was built in GOPATH mode with Go 1.12.17 on
+Windows (`CGO_ENABLED=0`) and run: 3/3 buggy trials ended in the Go runtime's
+`all goroutines are asleep - deadlock!` report at `server.go`, and 3/3 fixed
+controls completed. The extracted model re-run in the same Windows / Go
+1.12.17 / `CGO_ENABLED=0` environment also reported the deadlock in 3/3 trials.
+The week-two extracted-model rows used Go 1.22.4 on Linux with `CGO_ENABLED=1`;
+that cross-week comparison changes the Go version, the operating system and the
+cgo setting together, so the observed difference cannot be attributed to any
+one factor and does not isolate the effect of extraction. This is one
+application-level observation under one environment, not a coverage estimate:
+the paper's 2/21 blocking-bug detection remains the paper's figure.
+
+The November 29 Linux application row uses the same Go 1.12.17 as Windows but
+changes OS, CGO and containerization together. Its failure to report the deadlock
+is a measured difference, not evidence identifying which change caused it.
+The Linux Go 1.12 extracted-model comparison has not been run.
 
 ## Extension — does Go 1.22 close the loop-variable bug class?
 
@@ -243,6 +266,12 @@ and every other setting are held fixed.
 
 **Status.** Planned. B builds and pins the images, C runs the comparison. No
 extension result is claimed in this report.
+
+**Final-week audit (2026-11-29).** Protocol defined, runs pending for both
+Go 1.21.13 and Go 1.22.4. The environment measurements are smoke tests, not
+the loop-capture comparison. The [updated C report](../repro/week3-results.md)
+records the remaining steps and links the archived November 22 application
+evidence; none of those mutex-deadlock trials is an extension experiment.
 
 ## Rule
 

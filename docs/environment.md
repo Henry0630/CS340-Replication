@@ -25,6 +25,36 @@ every member's machine. If they differ, the counting logic is wrong.
 
 ## L2 — reproduction and detector experiments (measured)
 
+### Role C local evidence audit (2026-11-29)
+
+The grpc-793 application and same-toolchain model comparison were measured on
+**2026-11-22**, on Windows/amd64 with Go 1.12.17, `CGO_ENABLED=0`, GOPATH mode
+and no Docker container. Image digest: **not applicable**. Their historical
+logs and SHA-256 manifest are now [versioned here](../repro/grpc-793/app/evidence/2026-11-22-windows/README.md).
+Old logs do not contain the later `effective-env.txt` or all newer JSONL fields;
+these have not been filled in retrospectively. The November 29 mock-Docker
+regression test verifies launcher arguments only, not a Go experiment.
+The Linux/Go 1.12.17/CGO=1 application measurement subsequently completed in
+[CI run 46227420222](https://github.com/Henry0630/CS340-Replication/actions/runs/46227420222),
+with [30 archived evidence files](../repro/grpc-793/app/evidence/2026-11-29-linux/README.md).
+Buggy trials: 3/3 timeout with `GracefulStop` blocked on a mutex; fixed controls:
+3/3 completed; detector trial: timeout, no automatic deadlock report.
+
+| Item | Measured application environment, 2026-11-29 |
+|---|---|
+| Go / OS / kernel | Go 1.12.17, Linux/amd64, `6.8.0-1073-azure` |
+| Build and runtime settings | `GO111MODULE=off`, `CGO_ENABLED=1`, `GOMAXPROCS=4` |
+| gcc | `(Debian 12.2.0-14+deb12u1) 12.2.0` |
+| Resolved base image | `debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e` |
+| Runtime image ID | `sha256:287dfba98c5a7d403b45d21af467a441af68b08157ee031c9886612e2ae609f9` |
+| PR head / executed merge checkout | `19141d74353a1017134d48890cd8ac0371c4aa4e` / `af19f22e17d3a64b1472d80bee51e6af1afddc92` |
+
+The base digest describes this measured build; the Dockerfile still uses a tag.
+The JSONL `harness_commit` is `unknown`, so the workflow metadata and checkout
+log supply that provenance. No runtime-image registry digest is available.
+
+### Previously measured container environment
+
 Measured 2026-11-14 by `docker/verify.sh` in CI; raw block:
 `results/ci/env-L2-20261114T1116Z.md`. Re-run: Actions → *environment* →
 "Re-run all jobs".
