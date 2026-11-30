@@ -50,17 +50,25 @@ def member_page(candidates):
 
 
 SLIDES = os.path.join(REPO, "slides")
-A_S3_S4 = member_page([
-    os.path.join(SLIDES, "S3-S4-A.pptx"),
+
+# A pushed one file per page, named S3-A.pptx and S4-A.pptx
+A_S3 = member_page([
+    os.path.join(SLIDES, "S3-A.pptx"),
     os.path.join(INBOX, "A_S3-S4_rehearsal---71e3b3ba-8448-4ea9-aad4-c6cb5e385847.pptx"),
 ])
+A_S4 = member_page([
+    os.path.join(SLIDES, "S4-A.pptx"),
+    os.path.join(INBOX, "A_S3-S4_rehearsal---71e3b3ba-8448-4ea9-aad4-c6cb5e385847.pptx"),
+])
+# C has one file with three pages
 C_S5_S8 = member_page([
     os.path.join(SLIDES, "S5-S6-S8-C.pptx"),
     os.path.join(INBOX, "S5-S6-S8-C---72cc5754-a11d-4164-bcf5-1ffd85fd7062.pptx"),
 ])
+# B's page is in the repository as S7-critical-analysis.pptx
 B_S7 = member_page([
-    os.path.join(SLIDES, "S7-B.pptx"),
     os.path.join(SLIDES, "S7-critical-analysis.pptx"),
+    os.path.join(SLIDES, "S7-B.pptx"),
     os.path.join(INBOX, "S7-B---78b8f161-cd9d-499a-8109-cecd017d81c4.pptx"),
 ])
 
@@ -69,8 +77,8 @@ SOURCES = [
     (os.path.join(REPO, "slides", "S0-D.pptx"), 0, 0, "D"),
     (os.path.join(REPO, "slides", "S1-D.pptx"), 0, 1, "D"),
     (os.path.join(REPO, "slides", "S2-D.pptx"), 0, 2, "D"),
-    (A_S3_S4, 0, 3, "A"),
-    (A_S3_S4, 1, 4, "A"),
+    (A_S3, 0, 3, "A"),
+    (A_S4, 0, 4, "A"),
     (C_S5_S8, 0, 5, "C"),
     (C_S5_S8, 1, 6, "C"),
     (B_S7, 0, 7, "B"),
