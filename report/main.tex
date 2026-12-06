@@ -229,7 +229,7 @@ operating-system dependent, so they must run on Linux.
 images were built and their toolchain recorded by \texttt{docker/verify.sh}
 in CI on 2026-11-14; the raw block is committed under \texttt{results/ci/},
 and the full record is \texttt{docs/environment.md}. No level-2
-\emph{detector coverage} number appears in this report: four configurations
+\emph{detector coverage} number appears in this report: five configurations
 cannot estimate a coverage measured over 21 blocking bugs in complete
 applications, and we say so rather than quote the paper's figures as ours.}
 \label{tab:environment}
@@ -584,13 +584,43 @@ under Go~1.12.17 with \texttt{CGO\_ENABLED=1} on Linux, in workflow run
 46227420222. The buggy tree timed out in 3 of 3 trials, with SIGQUIT stacks
 showing \texttt{GracefulStop} blocked on the server mutex; the fixed control
 completed in 3 of 3; and the one detector trial produced no automatic deadlock
-report. The same bug had been measured earlier on Windows with
-\texttt{CGO\_ENABLED=0}, where 3 of 3 trials deadlocked \emph{and} one
-detector trial reported. Because those two runs differ in operating system and
-in the CGO setting at the same time, we do not attribute the difference to
-either factor. Both evidence archives are under
-\texttt{repro/grpc-793/app/evidence/}, and the protocol and per-trial verdicts
-are in \texttt{repro/week3-results.md}. What remains out of reach at this
+report.
+
+The extracted model of the same bug was then measured inside the very image
+that runs the complete application --- \texttt{cs340-legacy:go1.12}, Go~1.12.17
+on Linux with CGO enabled --- so that the toolchain and the platform stop
+varying together. There the model timed out in 3 of 3 trials and the built-in
+detector reported nothing in 3 of 3 detector trials, while the fixed control
+completed in 3 of 3 (Table~\ref{tab:detector}). That row is decisive for one
+factor and silent for another: the detector reports under Go~1.12.17 on
+Windows with CGO disabled and stays silent under the same Go version on Linux
+with CGO enabled, so the toolchain is not what changes the verdict. What still
+differs between those two rows is the operating system together with the CGO
+setting; we do not attribute the difference between them to either one, but
+one of the three candidate factors has now been eliminated by a run rather
+than by argument.
+
+\begin{table}[h]
+\centering
+\caption{The same workload, four environments. The extracted model and the
+complete application are the same bug (\texttt{grpc-go\#793}) at two levels of
+fidelity; the detector's verdict tracks the environment rather than the
+toolchain. Counts are trials with the outcome over trials run.}
+\label{tab:detector}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Workload & Environment & Symptom & Detector report & Source \\
+\midrule
+model & Go 1.22.4, Linux, CGO on & 3/3 timeout & 0/1 & \texttt{repro/week2-results.md} \\
+model & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/3 & \texttt{results/ci/model-legacy-20261206T1421Z.md} \\
+model & Go 1.12.17, Windows, CGO off & 3/3 deadlock & 1/1 & \texttt{repro/grpc-793/app/evidence/} \\
+application & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/1 & \texttt{repro/week3-results.md} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both evidence archives are under \texttt{repro/grpc-793/app/evidence/}, and the
+protocol and per-trial verdicts are in \texttt{repro/week3-results.md}. What remains out of reach at this
 scale is the paper's coverage estimate and the 100-run race protocol; both are
 named as limitations in \S\ref{sec:discrepancies}.
 
@@ -632,7 +662,8 @@ quality, because nothing in our data measures it. \\
 3. Built-in detector coverage &
 Supported in the paper, inconclusive for us &
 The paper's 2/21 and 10/20 are established in the paper. Our own
-measurement covers four configurations --- three extracted models and one
+measurement covers five configurations --- three extracted models, one
+extracted model re-measured in the application's own legacy image, and one
 complete upstream application. In the models the symptom reproduces in 3/3
 trials and the fixed control in 3/3, and the runtime detector reports a
 deadlock for one of the three; in the application the buggy tree times out in
@@ -792,8 +823,9 @@ What this reproduction cannot demonstrate, stated plainly:
 
 \begin{itemize}
 \item It cannot demonstrate the detector gap (Claim 3). The paper's numbers
-are quoted. Our own measurement covers four configurations --- three extracted
-models and one complete application --- which is too small to be compared with
+are quoted. Our own measurement covers five configurations --- three extracted
+models, the same model in the legacy image, and one complete application ---
+which is too small to be compared with
 the paper's Table~8 coverage over 21 blocking bugs in complete applications.
 \item It cannot demonstrate anything about fix \emph{quality}. Our level-1
 data shows which strategy was used for which cause; it cannot show that
@@ -963,10 +995,13 @@ three extracted models as well as one complete upstream application have been
 rebuilt and run end to end: the symptom reproduces in 3 of 3 trials, the fixed
 control completes in 3 of 3, and the runtime detector's verdict is recorded for
 every configuration. What is still missing is the part that would let those runs
-be compared with the paper: four configurations cannot estimate a 21-bug
-coverage over complete applications, and the same bug measured on two systems
-differs in two factors at once, so we do not attribute that difference to
-either. The extension is measured rather than merely designed: on an
+be compared with the paper: five configurations cannot estimate a 21-bug
+coverage over complete applications. What those runs do settle is that the
+detector's verdict follows the environment rather than the Go version: the same
+model reports under Go~1.12.17 on Windows with CGO disabled and stays silent
+under the same Go version on Linux with CGO enabled. The remaining difference
+between those two rows is the operating system together with the CGO setting,
+and we do not attribute it to either alone. The extension is measured rather than merely designed: on an
 extracted workload, \texttt{go 1.21} semantics reproduce the capture symptom in
 3 of 3 trials and \texttt{go 1.22} semantics remove it in 3 of 3, which
 supports the paper's diagnosis of the mechanism without claiming that the
