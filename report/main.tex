@@ -23,7 +23,7 @@
 A Replication}
 \author{Group 5:\\
 辛相天 (1240006592) \\ 张歆海 (1240012291) \\ 谢昊桐 (1230022122) \\ 郭子嘉 (1240015875)}
-\date{2026-11-15}
+\date{2026-12-06}
 
 \begin{document}
 
@@ -48,8 +48,9 @@ by exactly two documented causes: two issue-only rows that carry no commit
 hash, and one record that carries two cause labels where the paper assigns
 one. Under the paper's own assignment convention our recomputation matches
 paper Tables~5, 6 and~7 cell by cell, and Tables~9 and~10 match without
-qualification. Level-2 coverage is measured on three extracted models of the
-bugs, and the report states exactly how far that measurement reaches.
+qualification. Level-2 coverage is measured on three extracted models and one
+complete upstream application, and the report states exactly how far that
+measurement reaches.
 \end{abstract}
 
 \section{Introduction and Claims}
@@ -128,13 +129,16 @@ statistics for non-blocking bugs (Tables~9, 10). We do not copy the paper's
 rendered tables; the taxonomy and counting logic are re-implemented from the
 paper's definitions and applied to the released workbook.
 
-\paragraph{L2 --- re-run the bugs.} We rebuild a subset of 15--20 selected
-bugs at their buggy commits, trigger each one, and re-measure what Go's
-built-in deadlock and race detectors report. This covers the paper's bug
-reproduction and detector evaluation (Tables~8 and~12, sections~5.3 and
-6.3). Level~2 has not been run yet, so this report presents our level-1
-results in full and states the level-2 gap explicitly rather than filling it
-with estimates.
+\paragraph{L2 --- re-run the bugs.} We rebuild bugs at their buggy
+commits, trigger each one, and re-measure what Go's built-in deadlock and race
+detectors report. This covers the paper's bug reproduction and detector
+evaluation (Tables~8 and~12, sections~5.3 and 6.3). We ran four
+configurations: three extracted models inside the Go~1.22.4 image, and one
+\emph{complete} upstream application (\texttt{grpc-go\#793}) built from its
+2016 tree with the pinned Go~1.12.17 legacy toolchain on Linux. At that scale
+the paper's coverage figures (2 of 21 blocking, 10 of 20 non-blocking) cannot
+be estimated, and this report states the level-2 gap explicitly rather than
+filling it with estimates.
 
 \paragraph{Extension.} The protocol is stated in \S\ref{sec:extension}. We change exactly one factor: the Go language
 version. The same bug is rebuilt under Go~1.21 and Go~1.22 to test whether
@@ -511,7 +515,7 @@ and 40 of 86 non-blocking rows.}
 \label{fig:nontrad}
 \end{figure}
 
-\subsection{Level 2: measured on three extracted models}
+\subsection{Level 2: three extracted models and one complete application}
 
 The paper reports that Go's built-in deadlock detector fires on 2 of 21
 reproduced blocking bugs (Table~8), and that the race detector fires on 10
@@ -559,13 +563,24 @@ reproduction harness works end to end --- the symptom reproduces, the fix remove
 it, and the detector's verdict is recorded --- which is the precondition for the
 application-level measurement the next round has to carry out.
 
-The piece that was missing for that step --- a build path for the pre-modules
-upstream revisions --- now exists. The legacy toolchain in
-Table\ref{tab:environment} builds those trees without patching a single line
-of upstream source, and it has already been verified against one of them:
-BoltDB at v1.3.1 compiles in the pinned image. What is still missing is a bug
-that is rebuilt as a whole application and triggered, and that is the remaining
-step for this week.
+The piece that was missing for a complete-application run --- a build path
+for the pre-modules upstream revisions --- now exists: the legacy toolchain in
+Table\ref{tab:environment} builds those trees without patching a single line of
+upstream source. We used it to rebuild \texttt{grpc/grpc-go\#793}
+(\texttt{7c6103d142}; fixed control \texttt{5a547ed7}) as a whole application
+under Go~1.12.17 with \texttt{CGO\_ENABLED=1} on Linux, in workflow run
+46227420222. The buggy tree timed out in 3 of 3 trials, with SIGQUIT stacks
+showing \texttt{GracefulStop} blocked on the server mutex; the fixed control
+completed in 3 of 3; and the one detector trial produced no automatic deadlock
+report. The same bug had been measured earlier on Windows with
+\texttt{CGO\_ENABLED=0}, where 3 of 3 trials deadlocked \emph{and} one
+detector trial reported. Because those two runs differ in operating system and
+in the CGO setting at the same time, we do not attribute the difference to
+either factor. Both evidence archives are under
+\texttt{repro/grpc-793/app/evidence/}, and the protocol and per-trial verdicts
+are in \texttt{repro/week3-results.md}. What remains out of reach at this
+scale is the paper's coverage estimate and the 100-run race protocol; both are
+named as limitations in \S\ref{sec:discrepancies}.
 
 One discrepancy is already visible in the upstream annotations and is
 recorded now rather than later: the commit-backed inventory marks 19
@@ -745,8 +760,9 @@ Item & Paper setup & Our setup & Reason \\
 \midrule
 Go version & older toolchain, 2015--2018 code & Go 1.22.4 & one unified
   environment; old code may need API repairs, recorded per bug \\
-Reproduction scale & 41 bugs re-run & subset, target 15--20 & limited time
-  and manpower; the level-1 counting metrics are insensitive to scale \\
+Reproduction scale & 41 bugs re-run & 4 configurations: 3 extracted models
+  and 1 complete application & limited time and manpower; the level-1 counting
+  metrics are insensitive to scale \\
 Hardware & the authors' machines & Linux container on a laptop & the metrics
   are counts, not throughputs; stated as a limitation \\
 Detector protocol & 1 run per blocking bug, 100 per non-blocking bug & same,
@@ -842,9 +858,11 @@ changed:
 
 \subsection{Result}
 
-\emph{Not yet obtained.} The extension requires the experiment environment to
-be built and verified first, and that has not happened. We therefore state
-the hypothesis and the protocol, and report no outcome. The candidate set for
+\emph{Not yet obtained.} Both arms of the experiment need a pinned image,
+and those images exist and are measured (Go~1.21.13 as the control and
+Go~1.22.4 as the treatment, Table\ref{tab:environment}); what has not happened
+is the comparison run itself. We therefore state the hypothesis and the
+protocol, and report no outcome. The candidate set for
 this experiment will be drawn from the anonymous-function bug class in the
 inventory, and the result will be interpreted with respect to the paper's
 claim about that class.
