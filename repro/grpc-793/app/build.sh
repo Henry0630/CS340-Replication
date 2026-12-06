@@ -15,11 +15,18 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || {
 }
 
 usage() {
-    echo "usage: bash repro/grpc-793/app/build.sh <buggy|fixed> <output-dir>" >&2
+    echo "usage: bash repro/grpc-793/app/build.sh <buggy|fixed> <output-dir> [normal|race]" >&2
 }
 
 VARIANT=${1:-}
 OUT=${2:-}
+BUILD_MODE=${3:-normal}
+BUILD_FLAGS=()
+case "$BUILD_MODE" in
+    normal) ;;
+    race) BUILD_FLAGS=(-race) ;;
+    *) usage; exit 2 ;;
+esac
 if [ -z "$VARIANT" ] || [ -z "$OUT" ]; then
     usage
     exit 2
@@ -76,6 +83,7 @@ EFFECTIVE_ENV=$OUT/effective-env.txt
     echo "GOROOT=$(go env GOROOT 2>/dev/null || echo unknown)"
     echo "CGO_ENABLED=$CGO_ENABLED"
     echo "GOMAXPROCS=$GOMAXPROCS"
+    echo "BUILD_MODE=$BUILD_MODE"
     echo "go=$GO_VERSION_LINE"
 } > "$EFFECTIVE_ENV"
 cat "$EFFECTIVE_ENV"
@@ -124,7 +132,7 @@ case "$(uname -s 2>/dev/null)" in
 esac
 
 echo "building cs340/grpc793 with $GO_VERSION_LINE"
-if ! go build -o "$BINARY_ARG" cs340/grpc793; then
+if ! go build "${BUILD_FLAGS[@]}" -o "$BINARY_ARG" cs340/grpc793; then
     echo "build.sh: go build failed" >&2
     exit 2
 fi

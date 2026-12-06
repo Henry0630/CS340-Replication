@@ -27,7 +27,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl git tar \
+      ca-certificates curl git tar python3 \
       build-essential gcc libc6-dev make pkg-config \
  && rm -rf /var/lib/apt/lists/*
 
