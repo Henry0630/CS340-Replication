@@ -1,0 +1,13 @@
+command: ["bash", "repro/grpc-793/app/build.sh", "buggy", "/tmp/grpc793-legacy-8n826nwz/app-buggy", "normal"]
+GO111MODULE=off
+GOPATH=/tmp/grpc793-legacy-8n826nwz/app-buggy/gopath
+GOROOT=/usr/local/go
+CGO_ENABLED=1
+GOMAXPROCS=4
+BUILD_MODE=normal
+go=go version go1.12.17 linux/amd64
+resolved google.golang.org/grpc @ 7c6103d142da5fd11a36964c3a42cf698056b00b
+resolved golang.org/x/net @ 6a513affb38dc9788b449d59ffed099b8de18fa0
+resolved github.com/golang/protobuf @ c3cefd437628a0b7d31b34fe44b3a7a540e98527
+building cs340/grpc793 with go version go1.12.17 linux/amd64
+built /tmp/grpc793-legacy-8n826nwz/app-buggy/harness-binary

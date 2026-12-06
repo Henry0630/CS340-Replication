@@ -2,6 +2,60 @@
 
 Owner: Haotong Xie (1230022122), role C.
 
+## Supplement C1/C2: same-image comparison (2026-12-06)
+
+**Completed and measured.** [CI run 47658212497](https://github.com/Henry0630/CS340-Replication/actions/runs/47658212497)
+passed all six jobs and all 22 offline tests. The new `grpc-793-model-legacy`
+job ran both the extracted model and complete application in **one built Linux
+Go 1.12.17 image**, with `CGO_ENABLED=1`, `GO111MODULE=off`, `GOMAXPROCS=4`
+and a 10-second watchdog. The measured image ID is
+`sha256:3fa8a473bfd8018a85a0ba5b855ba4a6806320acfc1f41bbe1d3289b941e7579`.
+
+### Three-group comparison
+
+| Workload / measurement date | Environment | Buggy symptom | Fixed control | Deadlock detector | Race detector |
+|---|---|---|---|---|---|
+| Windows extracted model / 2026-11-22 (historical) | Go 1.12.17, Windows/amd64, CGO=0 | 3/3 deadlock reports | 3/3 completed | 1 trial: 1/1 reported | Not run |
+| Linux extracted model / 2026-12-06 | Go 1.12.17, Linux/amd64, CGO=1; shared image above | 3/3 timeouts with mutex-wait stacks | 3/3 completed | **3 trials: 0/3 reported** | **3 trials: 0/3 reported** |
+| Linux complete application / 2026-12-06 | Same container and image as the Linux model | 3/3 timeouts with mutex-wait stacks | 3/3 completed | **3 trials: 0/3 reported** | **3 trials: 0/3 reported** |
+
+The Windows row comes from the [original comparison log](grpc-793/app/evidence/2026-11-22-windows/comparison/summary.txt).
+Its one detector trial remains one; it was not rerun or relabelled as three.
+The new [Linux archive](grpc-793/app/evidence/2026-12-06-model-linux/README.md)
+contains 24 trial records: for each workload, three buggy symptom trials,
+three fixed controls, three normal-build deadlock trials and three separately
+compiled `-race` trials. The [generated per-trial summary](../results/ci/model-legacy-20261206T1400Z.md)
+records every exit code, timeout, deadlock flag and race flag. All 91 files in
+the CI manifest and the downloaded ZIP digest were verified before archival.
+
+### What the new evidence supports
+
+The extracted model and complete application agree under the controlled Linux
+image: the mutex bug triggers, the upstream fix completes, and neither detector
+reports within the observation window. This closes the previously unmeasured
+same-image comparison and repeats **both** application and model detector arms
+three times. It supports an observed cross-environment difference relative to
+the historical Windows model, but OS and CGO still differ together; neither
+factor is isolated as the cause. The race arm tests for data races, not whether
+the deadlock exists. Three repeats of one bug do not establish the paper's
+detector coverage or a general detection probability.
+
+The watchdog sends SIGQUIT to collect stacks; the new runner records the Go
+child's exit code 2 and `timed_out=true` separately. Historical shell-wrapper
+exit 124 and the new child exit 2 both accompany watchdog timeouts and must not
+be interpreted as different automatic detector outcomes. Fixed controls exit 0.
+
+Protocol and replay commands: [LEGACY-COMPARISON.md](grpc-793/LEGACY-COMPARISON.md).
+The existing Go 1.22 model workflow and historical results below are retained.
+
+### Separate team extension update
+
+B has also published a [December 6 loop-capture measurement](../results/ext/loopcapture-20261206T1140Z.md):
+one Go 1.22.4 toolchain, with the module language directive varied between
+1.21 and 1.22. This supersedes the historical pending status below for that
+team experiment. C's C1/C2 mutex trials are separate and do not claim authorship
+of B's extension or a two-compiler-version experiment.
+
 ## Final-week update (2026-11-23 to 2026-11-29)
 
 ### 1. Target bug
@@ -41,8 +95,9 @@ After the fix, all 14 tests pass with `python -m unittest discover -s tests -v`.
 The repaired `grpc-793-app` CI job has now completed and its logs and image ID
 are archived. Reproduce it by opening/updating a PR, or using manual dispatch;
 a branch push triggers it only when an open PR exists (or the branch is main).
-The next unmeasured comparison is the extracted model inside the same Linux
-Go 1.12.17 image. The cross-environment results below do not substitute for it.
+At the November 29 cutoff, the next unmeasured comparison was the extracted
+model inside the same Linux Go 1.12.17 image. The December 6 supplement above
+now supplies that measurement; the historical cross-environment rows alone do not.
 
 ### 4. Extension status
 

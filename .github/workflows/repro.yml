@@ -10,6 +10,47 @@ permissions:
   contents: read
 
 jobs:
+  grpc-793-model-legacy:
+    name: grpc-793 same-image model/application (C1-C2)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build one legacy image for both workloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull debian:bookworm-slim
+          docker build -f docker/legacy/Dockerfile -t cs340-legacy:go1.12 .
+          echo "CS340_IMAGE_ID=$(docker image inspect cs340-legacy:go1.12 --format '{{.Id}}')" >> "$GITHUB_ENV"
+          echo "CS340_BASE_DIGEST=$(docker image inspect debian:bookworm-slim --format '{{index .RepoDigests 0}}')" >> "$GITHUB_ENV"
+          echo "CS340_SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          docker run --rm cs340-legacy:go1.12 bash -c 'go version; python3 --version; gcc --version | head -1'
+      - name: Run three trials per workload, variant and detector
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            -e CS340_IMAGE_REF=cs340-legacy:go1.12 \
+            -e CS340_IMAGE_ID -e CS340_BASE_DIGEST -e CS340_SOURCE_COMMIT \
+            -e "CS340_WORKFLOW_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            "$CS340_IMAGE_ID" python3 repro/grpc-793/legacy_compare.py \
+            --runs 3 --timeout 10 --output results/raw/grpc-793/legacy-comparison
+      - name: Publish comparison in the Actions summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f results/raw/grpc-793/legacy-comparison/SUMMARY.md ]; then
+            cat results/raw/grpc-793/legacy-comparison/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload every trial and build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grpc-793-model-legacy-comparison
+          path: results/raw/grpc-793/legacy-comparison/
+          if-no-files-found: error
+
   launcher-tests:
     name: offline-regression-tests
     runs-on: ubuntu-22.04

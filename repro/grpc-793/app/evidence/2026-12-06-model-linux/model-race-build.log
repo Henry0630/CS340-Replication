@@ -1,0 +1,1 @@
+command: ["go", "build", "-race", "-o", "/tmp/grpc793-legacy-8n826nwz/model-race/harness-binary", "./repro/grpc-793/harness/buggy"]

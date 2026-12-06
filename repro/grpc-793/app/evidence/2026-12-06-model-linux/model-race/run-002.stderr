@@ -1,0 +1,52 @@
+SIGQUIT: quit
+PC=0x47eaf1 m=0 sigcode=0
+
+goroutine 0 [idle]:
+runtime.futex(0x60c808, 0x80, 0x0, 0x0, 0x0, 0x6285e0, 0x0, 0x0, 0x7ffd2bacd3c8, 0x4316a1, ...)
+	/usr/local/go/src/runtime/sys_linux_amd64.s:535 +0x21
+runtime.futexsleep(0x60c808, 0x7f3e00000000, 0xffffffffffffffff)
+	/usr/local/go/src/runtime/os_linux.go:46 +0x4b
+runtime.notesleep(0x60c808)
+	/usr/local/go/src/runtime/lock_futex.go:151 +0xa1
+runtime.stopm()
+	/usr/local/go/src/runtime/proc.go:1936 +0xc1
+runtime.findrunnable(0xc000024500, 0x0)
+	/usr/local/go/src/runtime/proc.go:2399 +0x54a
+runtime.schedule()
+	/usr/local/go/src/runtime/proc.go:2525 +0x21c
+runtime.park_m(0xc000000180)
+	/usr/local/go/src/runtime/proc.go:2605 +0xa1
+runtime.mcall(0x0)
+	/usr/local/go/src/runtime/asm_amd64.s:299 +0x5b
+
+goroutine 1 [semacquire]:
+sync.runtime_SemacquireMutex(0xc00009a044, 0x900000000)
+	/usr/local/go/src/runtime/sema.go:71 +0x3d
+sync.(*Mutex).Lock(0xc00009a040)
+	/usr/local/go/src/sync/mutex.go:134 +0x1e2
+main.(*server).GracefulStop(0xc00009a040)
+	/repo/repro/grpc-793/harness/buggy/main.go:56 +0x3bd
+main.main()
+	/repo/repro/grpc-793/harness/buggy/main.go:83 +0x2ea
+
+rax    0xca
+rbx    0x60c6c0
+rcx    0x47eaf3
+rdx    0x0
+rdi    0x60c808
+rsi    0x80
+rbp    0x7ffd2bacd390
+rsp    0x7ffd2bacd348
+r8     0x0
+r9     0x0
+r10    0x0
+r11    0x286
+r12    0xc000042d30
+r13    0x60c6c0
+r14    0xc000000180
+r15    0x0
+rip    0x47eaf1
+rflags 0x286
+cs     0x33
+fs     0x0
+gs     0x0
