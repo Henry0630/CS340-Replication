@@ -50,7 +50,10 @@ one. Under the paper's own assignment convention our recomputation matches
 paper Tables~5, 6 and~7 cell by cell, and Tables~9 and~10 match without
 qualification. Level-2 coverage is measured on three extracted models and one
 complete upstream application, and the report states exactly how far that
-measurement reaches.
+measurement reaches. One extension experiment changes the module's language
+version and nothing else: under \texttt{go 1.21} semantics the loop-capture
+symptom appears in 3 of 3 trials, and under \texttt{go 1.22} semantics it is
+absent in 3 of 3.
 \end{abstract}
 
 \section{Introduction and Claims}
@@ -140,10 +143,13 @@ the paper's coverage figures (2 of 21 blocking, 10 of 20 non-blocking) cannot
 be estimated, and this report states the level-2 gap explicitly rather than
 filling it with estimates.
 
-\paragraph{Extension.} The protocol is stated in \S\ref{sec:extension}. We change exactly one factor: the Go language
-version. The same bug is rebuilt under Go~1.21 and Go~1.22 to test whether
-the per-iteration loop-variable semantics introduced in Go~1.22 eliminate the
-anonymous-function bug class the paper singles out.
+\paragraph{Extension.} The design and the measurement are in
+\S\ref{sec:extension}. We change exactly one factor, the language version
+selected for the module: the same workload, byte-identical, runs on one
+Go~1.22.4 toolchain under a \texttt{go 1.21} and a \texttt{go 1.22}
+directive. That tests whether the per-iteration loop-variable semantics
+introduced in Go~1.22 remove the capture pattern the paper blames for eleven
+non-blocking bugs.
 
 \section{Reproduction Setup}
 \label{sec:setup}
@@ -792,12 +798,14 @@ fixes introduce new bugs. No experiment in this repository measures those
 properties.
 \item It cannot establish a failure probability for Go constructs. The
 55.6\,\% non-traditional share is a property of one dataset of 169 records.
-\item It cannot isolate the effect of the Go version. Both images are built
-and pinned by digest, so the one-variable setup is in place, but no bug has
-been run under both toolchains, so the extension's single-variable claim
-remains untested.
-\item The extension's outcome is unknown. It may well show that only the
-loop-capture subset of anonymous-function bugs is fixed.
+\item It cannot extend the extension's result to the eleven real programs.
+The extension isolates the language version on an extracted workload and shows
+the capture pattern disappearing; it rebuilds none of those programs, whose
+fixes also changed locks, atomics and channels.
+\item The extension measures a pattern that was written to exhibit capture.
+A workload built to capture a loop variable will capture it under the old
+semantics by construction, so the result is evidence about the mechanism, not
+an estimate of how many production bugs the language change retires.
 \end{itemize}
 
 \subsection{Claims we deliberately do not make}
@@ -837,39 +845,69 @@ paper's implicit assumption --- that the closure over a shared loop variable
 is the root cause --- would be only part of the story. Either outcome
 sharpens the reading of the paper's Section 6.1.
 
-That change postdates the 2019 paper, so it is not a claim the paper makes and
-not a result we may claim until we have run it.
+That change postdates the 2019 paper, so it is not a claim the paper makes,
+and the only result we may report is the one we measured in
+\S\ref{sec:extension}.
 
 \subsection{Design}
 
-We change exactly one factor, the Go language version, and hold everything
-else fixed: the same source revision, the same trigger, the same workload,
-the same \texttt{GOMAXPROCS} and \texttt{CGO\_ENABLED} settings, and the same
-detector invocation. The only difference between the two runs is the image
-tag, \texttt{golang:1.21.13-bookworm} against \texttt{golang:1.22.4-bookworm}.
+We change exactly one factor, the language version selected for the module,
+and hold everything else fixed: one toolchain, one runner, one source file,
+one workload. Both arms run \texttt{ext/loopcapture/main.go} on Go~1.22.4
+installed on a clean \texttt{ubuntu-22.04} runner, and differ only in the
+module's \texttt{go} directive, \texttt{go 1.21} against \texttt{go 1.22}.
+This is a tighter design than swapping the container tag: compiler, runtime,
+base image and flags are identical, so the directive is the only difference
+that could produce the effect.
 
-Three controls must be recorded with every run, because changing the
-container tag alone does not establish that the intended language semantics
-changed:
-
-\begin{enumerate}
-\item the module's \texttt{go} directive and the actual toolchain version,
-  since the language version in effect follows the directive and not the
-  image tag;
-\item any compiler flags used in the build;
-\item the base image and compiler differences, recorded rather than assumed.
-\end{enumerate}
+Two controls are recorded with every trial, because a directive is only
+meaningful if it actually takes effect: the directive as the toolchain
+reports it, read with \texttt{go list -m -f '\{\{.GoVersion\}\}'}, and the toolchain
+version from \texttt{go version}. The workload starts eight workers inside a
+loop and releases them through a barrier, and each worker records the
+iteration value it observed. The barrier removes scheduler dependence, so the
+verdict is deterministic instead of a racy outcome, and three trials are run
+per arm.
 
 \subsection{Result}
 
-\emph{Not yet obtained.} Both arms of the experiment need a pinned image,
-and those images exist and are measured (Go~1.21.13 as the control and
-Go~1.22.4 as the treatment, Table\ref{tab:environment}); what has not happened
-is the comparison run itself. We therefore state the hypothesis and the
-protocol, and report no outcome. The candidate set for
-this experiment will be drawn from the anonymous-function bug class in the
-inventory, and the result will be interpreted with respect to the paper's
-claim about that class.
+The change removes the pattern in this workload, and the verdict does not
+vary across trials. Under \texttt{go 1.21} all eight workers observed the
+final value of the loop variable --- one distinct value,
+\texttt{8,8,8,8,8,8,8,8} --- in 3 of 3 trials, which is the captured-variable
+symptom. Under \texttt{go 1.22} each worker observed its own iteration ---
+eight distinct values, \texttt{0,1,2,3,4,5,6,7} --- in 3 of 3 trials.
+Table~\ref{tab:ext} gives the per-trial rows; the raw table is
+\texttt{results/ext/loopcapture-*.md}, produced by
+\texttt{.github/workflows/ext.yml} (run 47645003716) and committed with the
+report.
+
+\begin{table}[h]
+\centering
+\caption{Extension: loop capture under the two language versions. Same
+toolchain, same runner, same source file; only the module's \texttt{go}
+directive differs. Each row is one trial; the value list is what the eight
+workers observed.}
+\label{tab:ext}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Arm & Module directive & Trials & Distinct values observed & Verdict \\
+\midrule
+\texttt{go 1.21} & \texttt{1.21} & 3/3 & 1 & captured \\
+\texttt{go 1.22} & \texttt{1.22} & 3/3 & 8 & per-iteration \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Interpreted against the paper's claim: for this pattern the diagnosis holds.
+The symptom is a property of the shared loop variable, and the language
+change removes it without any change to the program text. The result does
+\emph{not} say that the eleven real programs in the class are fixed by the
+language change, because their own fixes also touched locks, atomics and
+channels --- the released patch data records a lock or atomic patch in several
+of them, which is why they were counted as shared-memory bugs in the first
+place. Section~\ref{sec:extension} and the limitations keep that boundary
+explicit.
 
 \subsection{Scope of the hypothesis}
 
@@ -879,7 +917,9 @@ involve other shared state --- a field, or a closure over a variable
 declared outside the loop --- need not disappear at all, and we will report
 them as surviving if they do. A result in which only the loop-capture subset
 is fixed is a useful result, and reporting it precisely is more informative
-than claiming the bug class is closed.
+than claiming the bug class is closed. The caveat runs both ways: because the
+workload is extracted rather than the original program, a surviving symptom
+would not have refuted the paper either.
 
 \section{Conclusion}
 
@@ -888,7 +928,8 @@ statistics are reproduced exactly under the paper's own assignment
 convention, with every difference traced to two documented properties of the
 released dataset; the level-2 harness runs end to end on three extracted
 models and on one complete upstream application, while the paper's
-detector-coverage estimate and the extension remain unmeasured.
+detector-coverage estimate remains unmeasured; the extension is measured, at
+the scale of one extracted workload.
 
 On the first half, the replication succeeds. Over the 169 commit-backed
 records of the pinned dataset we recover 83 blocking and 86 non-blocking bugs
@@ -921,8 +962,11 @@ every configuration. What is still missing is the part that would let those runs
 be compared with the paper: four configurations cannot estimate a 21-bug
 coverage over complete applications, and the same bug measured on two systems
 differs in two factors at once, so we do not attribute that difference to
-either. The extension is likewise stated as a protocol rather than as a
-finding.
+either. The extension is measured rather than merely designed: on an
+extracted workload, \texttt{go 1.21} semantics reproduce the capture symptom in
+3 of 3 trials and \texttt{go 1.22} semantics remove it in 3 of 3, which
+supports the paper's diagnosis of the mechanism without claiming that the
+eleven real programs are fixed.
 
 \subsection{Lessons learned}
 
