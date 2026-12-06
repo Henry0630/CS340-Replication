@@ -309,4 +309,14 @@ jobs:
             exit 0
           fi
           git commit -m "repro: measure the extracted model in the legacy Linux image [skip ci] (1240012291 张歆海)"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            sleep 5
+            git fetch origin main
+            git rebase origin/main || true
+          done
+          echo "::error::could not push the model-legacy measurement"
+          exit 1
