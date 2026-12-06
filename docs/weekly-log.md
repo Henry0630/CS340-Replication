@@ -60,6 +60,32 @@ B's two ``slides:`` commits and the deck this row belongs to. **A and C had not 
 anything into this window when the deck was assembled (2026-11-29 15:00)**, so there are no rows for
 them yet - and both are still needed: every member needs at least one commit carrying their student
 id and full name before Sunday 23:59, and a missed week cannot be recovered.
+| 5 | 2026-11-30 | 郭子嘉 (D) | `slides: rebuild D pages with real Arial metrics and add the preview renderer` | Presentation |
+| 5 | 2026-11-30 | 郭子嘉 (D) | `slides: assemble the ten-page deck from the member pages and export the PDF backup` | Presentation |
+| 5 | 2026-11-30 | 郭子嘉 (D) | `meta: merge the assembled ten-page deck and the D page rebuild into main` | — |
+| 5 | 2026-11-30 | 郭子嘉 (D) | `Merge remote-tracking branch 'origin/main'` | — |
+| 5 | 2026-11-30 | 郭子嘉 (D) | `slides: rebuild the deck from the repository member pages and refresh the PDF` | Presentation |
+| 5 | 2026-12-06 | 张歆海 (B) | `docs: record the final delivery manifest and S7 handout` | Deliverables |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: align the L2 section and dates with the final measurements` | Results (§3.5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: state the complete-application result in the verdicts, limitations and AI statement` | Results (§3.5), Analysis (§4.1) |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: bring the claim verdict and the L2 opener in line with the complete-application run` | Analysis (§4.1) |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: remove the last statements that the level-2 runs were not executed` | Results (§3.3) |
+| 5 | 2026-12-06 | 郭子嘉 (D) | `meta: merge A branch into main - his cell-by-cell verification restored` | — |
+| 5 | 2026-12-06 | 郭子嘉 (D) | `slides: derive the repository path from the script location` | Presentation |
+| 5 | 2026-12-06 | 张歆海 (B) | `ext: add the loop-capture workload and its two-arm CI job` | Extension (§5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `ext: make the results commit robust in CI` | Extension (§5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `ext: run the extension on setup-go instead of a container so CI can publish results` | Extension (§5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: publish the extension result and its single-factor design` | Extension (§5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `docs: record the measured extension in the delivery manifest` | Deliverables |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: repair the evidence-by-layer table, whose cells were terminated as rows` | Setup (§2.1) |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: repair the environment table rows and describe the extension toolchain correctly` | Setup (§2.3) |
+
+**Week 5 (11/30 - 12/06).** This window contains B's extension work and the
+report corrections it forced, plus D's deck repairs. **A and C have no
+commits in this window**: their last commits are from 11/29. Their pending
+work is listed in the group checklist; each member still needs a commit that
+carries their student id before the final deadline.
+
 ### Completeness note
 
 
