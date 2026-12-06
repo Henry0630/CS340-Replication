@@ -1,0 +1,7 @@
+GO111MODULE=off
+GOPATH=/tmp/grpc793-legacy-8n826nwz/app-race/gopath
+GOROOT=/usr/local/go
+CGO_ENABLED=1
+GOMAXPROCS=4
+BUILD_MODE=race
+go=go version go1.12.17 linux/amd64

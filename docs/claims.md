@@ -238,7 +238,22 @@ the paper's 2/21 blocking-bug detection remains the paper's figure.
 The November 29 Linux application row uses the same Go 1.12.17 as Windows but
 changes OS, CGO and containerization together. Its failure to report the deadlock
 is a measured difference, not evidence identifying which change caused it.
-The Linux Go 1.12 extracted-model comparison has not been run.
+At the November 29 cutoff, the Linux Go 1.12 extracted-model comparison had
+not been run; the following supplement now supplies it.
+
+**C1/C2 supplement (2026-12-06).** In [CI run 47658212497](https://github.com/Henry0630/CS340-Replication/actions/runs/47658212497),
+the extracted grpc-793 model and complete application ran in one Linux
+Go 1.12.17 container with CGO=1, GOMAXPROCS=4 and identical image ID. For **each**
+workload: buggy symptom 3/3 timeouts with mutex-wait stacks, fixed control 3/3
+completions, deadlock detector **3 trials: 0/3 reported**, race detector
+**3 trials: 0/3 reported**. These are 24 actual trial records, not reused
+historical observations. The [generated summary](../results/ci/model-legacy-20261206T1400Z.md)
+and [hashed original evidence](../repro/grpc-793/app/evidence/2026-12-06-model-linux/README.md)
+support the numbers. The two Linux workloads agree. The historical Windows
+model has 1/1 detector reports, but OS and CGO remain confounded across systems.
+Claim 3 stays **inconclusive** for application-level detector coverage; three
+repeats of one bug and the supplementary race arm do not reproduce the paper's
+21-case/100-run detector protocols.
 
 ## Extension — does Go 1.22 close the loop-variable bug class?
 

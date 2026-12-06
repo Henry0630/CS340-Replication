@@ -1,0 +1,1 @@
+command: ["go", "build", "-o", "/tmp/grpc793-legacy-8n826nwz/model-fixed/harness-binary", "./repro/grpc-793/harness/fixed"]
