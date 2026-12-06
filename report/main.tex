@@ -223,8 +223,9 @@ operating-system dependent, so they must run on Linux.
 images were built and their toolchain recorded by \texttt{docker/verify.sh}
 in CI on 2026-11-14; the raw block is committed under \texttt{results/ci/},
 and the full record is \texttt{docs/environment.md}. No level-2
-\emph{detector coverage} number appears in this report, because no individual
-bug has been rebuilt and triggered yet.}
+\emph{detector coverage} number appears in this report: four configurations
+cannot estimate a coverage measured over 21 blocking bugs in complete
+applications, and we say so rather than quote the paper's figures as ours.}
 \label{tab:environment}
 \begin{tabular}{@{}p{0.26\textwidth}p{0.68\textwidth}@{}}
 \toprule
@@ -477,8 +478,9 @@ A zero standard deviation is the expected result here and is reported as
 such, rather than as a missing statistic: it is a statement that the level-1
 pipeline is reproducible, not a claim that no experiment was run. The
 three-run protocol and the mean $\pm$ s.d. format apply in full to the
-level-2 detector measurements, which are genuinely stochastic; those have not
-been run yet.
+level-2 detector measurements, which are genuinely stochastic; those are
+reported per trial in \S\ref{sec:results} and their verdicts do not vary
+across the three trials of a configuration.
 
 Every number in this section is traceable to a file in the repository: the
 five tables are \texttt{results/tables/table5.csv}, \texttt{table6.csv},
@@ -561,7 +563,7 @@ paper's 2 of 21 blocking and 10 of 20 race-detector results remain figures of
 the paper, not measurements of this team. What the runs do establish is that the
 reproduction harness works end to end --- the symptom reproduces, the fix removes
 it, and the detector's verdict is recorded --- which is the precondition for the
-application-level measurement the next round has to carry out.
+application-level measurement reported below.
 
 The piece that was missing for a complete-application run --- a build path
 for the pre-modules upstream revisions --- now exists: the legacy toolchain in
