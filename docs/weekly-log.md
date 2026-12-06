@@ -86,12 +86,6 @@ Week 5 (11/30 - 12/06). This window contains B's extension work and the report c
 | 5 | 2026-12-06 | 辛相天 (A) | `docs: verify table 7 fix strategies against CSV` | Tables |
 C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
-**Week 5 (11/30 - 12/06).** This window contains B's extension work and the
-report corrections it forced, plus D's deck repairs. **A and C have no
-commits in this window**: their last commits are from 11/29. Their pending
-work is listed in the group checklist; each member still needs a commit that
-carries their student id before the final deadline.
-
 ### Completeness note
 
 
