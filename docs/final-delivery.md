@@ -39,7 +39,7 @@ CI: `.github/workflows/env.yml` (environment + legacy toolchain), `report.yml` (
 | C1 taxonomy / message passing dominates blocking bugs | supported, with four cells explained by two data facts |
 | C2 released dataset is representative | partially — 83 blocking patches shipped vs 85 published |
 | C3 non-blocking bugs dominated by shared memory | supported (Tables 9 and 10 reproduce cell-by-cell) |
-| C4 built-in detectors miss most bugs | supported in the paper, **inconclusive for us** — 4 configurations only |
+| C4 built-in detectors miss most bugs | supported in the paper, **inconclusive for us** — five configurations; the same model reports the deadlock under Go 1.12 Windows/CGO-off and stays silent under Go 1.12 Linux/CGO-on, so the verdict tracks the environment, not the toolchain |
 
 Extension (Go 1.21 vs 1.22 loop-variable semantics): **measured** — the same
 workload on one toolchain, differing only in the module's `go` directive,
