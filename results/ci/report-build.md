@@ -1,38 +1,38 @@
 # Report build
 
-- Commit: `e2d6c2e`
+- Commit: `28e689b`
 - Result: **PASS (latexmk rc=0)**
 - PDF present: yes
 
 ```
 
-Underfull \hbox (badness 10000) in paragraph at lines 774--776
+[11]
+Underfull \hbox (badness 10000) in paragraph at lines 775--777
 []\TU/lmr/m/n/10.95 one unified environ-
 
-Underfull \hbox (badness 2418) in paragraph at lines 774--776
+Underfull \hbox (badness 2418) in paragraph at lines 775--777
 \TU/lmr/m/n/10.95 ment; old code may
 
-Underfull \hbox (badness 10000) in paragraph at lines 774--776
+Underfull \hbox (badness 10000) in paragraph at lines 775--777
 \TU/lmr/m/n/10.95 need API repairs,
 
-Underfull \hbox (badness 10000) in paragraph at lines 776--776
+Underfull \hbox (badness 10000) in paragraph at lines 777--777
 []\TU/lmr/m/n/10.95 Reproduction
 
-Underfull \hbox (badness 10000) in paragraph at lines 777--779
+Underfull \hbox (badness 10000) in paragraph at lines 778--780
 \TU/lmr/m/n/10.95 power; the level-1
 
-Underfull \hbox (badness 6944) in paragraph at lines 777--779
+Underfull \hbox (badness 6944) in paragraph at lines 778--780
 \TU/lmr/m/n/10.95 counting metrics are
 
-Underfull \hbox (badness 1365) in paragraph at lines 779--779
+Underfull \hbox (badness 1365) in paragraph at lines 780--780
 []\TU/lmr/m/n/10.95 Linux container on a
 
-Underfull \hbox (badness 2080) in paragraph at lines 781--781
+Underfull \hbox (badness 2080) in paragraph at lines 782--782
 []\TU/lmr/m/n/10.95 1 run per blocking
 
-Underfull \hbox (badness 3009) in paragraph at lines 781--781
+Underfull \hbox (badness 3009) in paragraph at lines 782--782
 \TU/lmr/m/n/10.95 bug, 100 per non-
-[11]
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
@@ -40,9 +40,9 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[14] [15] (./main.bbl) [16] [17] [18] [19] [20] [21] [22] (./main.aux) )
+[14] [15] (./main.bbl [16]) [17] [18] [19] [20] [21] [22] [23] (./main.aux) )
 (see the transcript file for additional information)
-Output written on main.xdv (22 pages, 468924 bytes).
+Output written on main.xdv (23 pages, 470612 bytes).
 Transcript written on main.log.
 Latexmk: Found input bbl file 'main.bbl'
 Latexmk: Log file says output to 'main.xdv'
@@ -62,7 +62,7 @@ Running 'xdvipdfmx -E -o "main.pdf"  "main.xdv"'
 ------------
 Latexmk: applying rule 'xdvipdfmx'...
 main.xdv -> main.pdf
-[1][2][3][4][5][6][7][8][9][10][11][12][13][14][15][16][17][18][19][20][21][22]
-415687 bytes written
+[1][2][3][4][5][6][7][8][9][10][11][12][13][14][15][16][17][18][19][20][21][22][23]
+416244 bytes written
 Latexmk: All targets (main.xdv main.pdf) are up-to-date
 ```
