@@ -112,10 +112,10 @@ aimed at: the paper reports the deadlock detector firing on 2 of 21
 reproduced blocking bugs, and the race detector on 10 of 20 reproduced
 non-blocking bugs within 100 runs each --- exactly half of that sample.
 \emph{Verdict: supported in the paper, inconclusive for us.} Our own
-measurement covers three extracted models of blocking bugs, one of which
-produced a runtime deadlock report. That sample is too small, and too far
-from the original applications, to estimate the paper's Table~8 coverage; see
-\S\ref{sec:results}.
+measurement covers three extracted models of blocking bugs and one complete
+upstream application; one model produced a runtime deadlock report, and the
+application reproduced its symptom without one. That sample is too small to
+estimate the paper's Table~8 coverage; see \S\ref{sec:results}.
 
 \subsection{Scope}
 
@@ -523,8 +523,8 @@ of 20 reproduced non-blocking bugs when each is run 100 times (Table~12).
 The race detector therefore detects exactly half of that sample; it is not
 accurate to say that it misses more than half of it.
 
-We do report a measurement of our own, on three models, and the scope of that
-measurement matters more than its size. The experiment environment is ready and
+We do report a measurement of our own, on three models and one complete
+application, and the scope of that measurement matters more than its size. The experiment environment is ready and
 measured (Table\ref{tab:environment}); the reproducer contract and the candidate
 selection are complete. Three blocking bugs were rebuilt at their pre-fix revision
 and run in the pinned \texttt{cs340-repro:go1.22} image (Go~1.22.4) on the CI
