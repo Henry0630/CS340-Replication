@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   launcher-tests:
@@ -207,3 +207,100 @@ jobs:
             results/raw/grpc-793/app-*/run-*.stderr
             results/raw/grpc-793/app-*/run-*.stacks
           if-no-files-found: warn
+
+  # The extracted model of grpc-793 measured in the same legacy Linux image as
+  # the complete application. Without this job the model and the application
+  # differ in operating system and CGO setting at the same time, so the report
+  # can only say "not attributed to either factor".
+  model-legacy:
+    name: model-legacy-grpc-793
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the legacy toolchain image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull debian:bookworm-slim
+          docker build -f docker/legacy/Dockerfile -t cs340-legacy:go1.12 .
+          docker run --rm cs340-legacy:go1.12 go version
+
+      - name: Measure the extracted model in the same image
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p results/ci
+          TSV=$(mktemp)
+          : > "$TSV"
+
+          run_one () {           # variant mode trial
+            local variant=$1 mode=$2 trial=$3
+            local out rc
+            out=$(docker run --rm -v "$PWD":/work:ro -w /work \
+              cs340-legacy:go1.12 bash -c "
+                set -e
+                mkdir -p /tmp/gopath/src/model
+                cp /work/repro/grpc-793/harness/${variant}/main.go /tmp/gopath/src/model/main.go
+                cd /tmp/gopath/src/model
+                GO111MODULE=off GOPATH=/tmp/gopath go build -o /tmp/model .
+                timeout 10 /tmp/model
+              " 2>&1) || rc=$?
+            rc=${rc:-0}
+            local oracle=no deadlock=no
+            grep -q "ORACLE: grpc-793" <<<"$out" && oracle=yes
+            grep -q "all goroutines are asleep" <<<"$out" && deadlock=yes
+            printf "%s\t%s\t%s\t%s\t%s\t%s\n" "$variant" "$mode" "$trial" "$rc" "$oracle" "$deadlock" >> "$TSV"
+            echo "  ${variant}/${mode} trial ${trial}: exit=$rc oracle=$oracle deadlock=$deadlock"
+          }
+
+          for t in 1 2 3; do run_one buggy symptom "$t"; done
+          for t in 1 2 3; do run_one fixed symptom "$t"; done
+          for t in 1 2 3; do run_one buggy detector "$t"; done
+
+          OUT="results/ci/model-legacy-$(date -u +%Y%m%dT%H%MZ).md"
+          {
+            echo "# Extracted model of grpc-793 in the legacy Linux image"
+            echo
+            echo "- image: \`cs340-legacy:go1.12\` from \`docker/legacy/Dockerfile\` (Go 1.12.17, Debian 12)"
+            echo "- runner: GitHub Actions ubuntu-22.04, workflow run $GITHUB_RUN_ID, commit ${GITHUB_SHA}"
+            echo "- workload: \`repro/grpc-793/harness/{buggy,fixed}/main.go\`, the extracted model already measured in the Go 1.22 image"
+            echo "- this is the same workload as the application job's model runs, now in the same image as the complete application"
+            echo
+            echo "| variant | mode | trial | exit | oracle printed | deadlock reported |"
+            echo "|---|---|---|---|---|---|"
+            while IFS=$'\t' read -r v m t rc o d; do
+              echo "| $v | $m | $t | $rc | $o | $d |"
+            done < "$TSV"
+            echo
+            echo "Counts:"
+            echo
+            echo "- buggy symptom trials with the oracle: $(awk -F'\t' '$1=="buggy" && $2=="symptom" && $5=="yes"' "$TSV" | wc -l)/3"
+            echo "- buggy symptom trials reporting a deadlock: $(awk -F'\t' '$1=="buggy" && $2=="symptom" && $6=="yes"' "$TSV" | wc -l)/3"
+            echo "- detector mode trials reporting a deadlock: $(awk -F'\t' '$1=="buggy" && $2=="detector" && $6=="yes"' "$TSV" | wc -l)/3"
+            echo "- fixed control trials completing: $(awk -F'\t' '$1=="fixed" && $4=="0"' "$TSV" | wc -l)/3"
+          } > "$OUT"
+          cat "$OUT"
+
+      - name: Upload the measurement
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-legacy-grpc-793
+          path: results/ci/model-legacy-*.md
+          if-no-files-found: warn
+
+      - name: Commit the measurement
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "CS340 replication bot"
+          git config user.email "1240012291@student.must.edu.mo"
+          git add results/ci
+          if git diff --cached --quiet; then
+            echo "results unchanged"
+            exit 0
+          fi
+          git commit -m "repro: measure the extracted model in the legacy Linux image (1240012291 张歆海)"
+          git push origin HEAD:main
