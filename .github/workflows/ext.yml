@@ -1,0 +1,75 @@
+name: ext
+
+# Run the extension experiment on the same pinned toolchain as the Level-2
+# reproducers. Both arms use one image and one source file; only the module's
+# `go` directive changes, so the language version is the single factor.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ext/**"
+      - ".github/workflows/ext.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  loopcapture:
+    name: loop-capture (go 1.21 vs go 1.22 semantics)
+    runs-on: ubuntu-22.04
+    container:
+      image: golang@sha256:0c02666907338370a3272af1b4642a184968911d2317f0bd010dcef89a081d6f
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          go version
+          go env GOMAXPROCS GOOS GOARCH CGO_ENABLED
+
+      - name: Run both arms, three trials each
+        run: |
+          set -eu
+          mkdir -p results/ext
+          OUT="results/ext/loopcapture-$(date -u +%Y%m%dT%H%MZ).md"
+          {
+            echo "# Extension: loop capture under two language versions"
+            echo
+            echo "- image: \`golang@sha256:0c02666907338370a3272af1b4642a184968911d2317f0bd010dcef89a081d6f\`"
+            echo "- workflow run: $GITHUB_RUN_ID, commit ${GITHUB_SHA}"
+            echo "- source: \`ext/loopcapture/main.go\`, identical in both arms"
+            echo "- single factor: the module's \`go\` directive, which selects the loop-variable semantics"
+            echo
+            echo "| arm | trial | module go directive | runtime | distinct values | observed | verdict |"
+            echo "|---|---|---|---|---|---|---|"
+          } > "$OUT"
+          for arm in 1.21 1.22; do
+            for trial in 1 2 3; do
+              WORK=$(mktemp -d)
+              cp ext/loopcapture/main.go "$WORK/main.go"
+              printf 'module loopcapture\n\ngo %s\n' "$arm" > "$WORK/go.mod"
+              DIRECTIVE=$(cd "$WORK" && go list -m -f '{{.GoVersion}}')
+              LINE=$(cd "$WORK" && EXT_ARM="go$arm" EXT_RUN="$trial" go run .)
+              DISTINCT=$(printf '%s\n' "$LINE" | sed -n 's/.*distinct=\([0-9]*\).*/\1/p')
+              VALUES=$(printf '%s\n' "$LINE" | sed -n 's/.*values=\([0-9,]*\).*/\1/p')
+              VERDICT=$(printf '%s\n' "$LINE" | sed -n 's/.*verdict=\([a-z-]*\).*/\1/p')
+              echo "| go$arm | $trial | $DIRECTIVE | $(go version | awk '{print $3}') | $DISTINCT | \`$VALUES\` | $VERDICT |" >> "$OUT"
+              echo "$LINE"
+            done
+          done
+          echo
+          cat "$OUT"
+
+      - name: Commit the measurements
+        run: |
+          git config user.name "1240012291 张歆海"
+          git config user.email "1240012291@student.must.edu.mo"
+          git add results/ext
+          if git diff --cached --quiet; then
+            echo "results unchanged"
+          else
+            git commit -m "ext: measure loop capture under go 1.21 and go 1.22 semantics (1240012291 张歆海)"
+            git push
+          fi
