@@ -240,7 +240,7 @@ Item & Value \\
 Level-1 host & Windows 11 build 10.0.26300, Intel Core 5 220H, 16 logical cores, 15.6\,GB \\
 Level-1 runtime & Python 3.11.15, standard library only \\
 Experiment image & \texttt{golang:1.22.4-bookworm} (Go~1.22) \\
-Extension image & \texttt{golang:1.21.13-bookworm} (Go~1.21) \\
+Extension toolchain & Go~1.22.4 from \texttt{setup-go} on \texttt{ubuntu-22.04}; the two arms differ in the module's \texttt{go} directive, not in the image \\
 Measurement host & GitHub Actions \texttt{ubuntu-22.04}, 4 vCPU, Docker 28.0.4 (\texttt{overlay2}) \\
 Host OS / kernel & Ubuntu 22.04.5 LTS, \texttt{Linux 6.8.0-1070-azure x86\_64} \\
 Container OS & Debian GNU/Linux 12 (bookworm) \\
@@ -249,9 +249,9 @@ Base image, control & \nolinkurl{c6a5b9308b3f3095e8fde83c8bf4d68bd101fce606c1a0a
 Image size / build time & 944\,MB, 34\,s cold and 19\,s warm (Go~1.22); 934\,MB, 32\,s cold and 17\,s warm (Go~1.21) \\
 Compiler (\texttt{gcc --version}) & \texttt{gcc (Debian 12.2.0-14) 12.2.0} \\
 Race detector & verified: the build-time smoke test reports \texttt{DATA RACE} \\
-Legacy toolchain & \\\texttt{go1.12.17 linux/amd64} with \\\texttt{GO111MODULE=off} and \\\texttt{GOPATH=/work/gopath} \\
-Legacy base image & \\\nolinkurl{734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc} (bookworm-slim) \\
-Verified legacy target & \\\texttt{github.com/boltdb/bolt} \\\texttt{v1.3.1} (2017-07-17), pre-modules, build OK \\
+Legacy toolchain & \texttt{go1.12.17 linux/amd64} with \texttt{GO111MODULE=off} and \texttt{GOPATH=/work/gopath} \\
+Legacy base image & \nolinkurl{734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc} (bookworm-slim) \\
+Verified legacy target & \texttt{github.com/boltdb/bolt} \texttt{v1.3.1} (2017-07-17), pre-modules, build OK \\
 \texttt{GOMAXPROCS} & 4, fixed in the \texttt{Dockerfile} \\
 \texttt{CGO\_ENABLED} & 1 (the race detector requires cgo) \\
 \texttt{GOTOOLCHAIN} & \texttt{local}, so the image's own toolchain is used \\
@@ -261,10 +261,11 @@ Runs per bug & $\geq 3$ for statistics; 100 for the race-detector experiment \\
 \end{tabular}
 \end{table}
 
-The two images differ only in the Go version, which is the single variable in
-our extension experiment. The base image must ultimately be pinned by digest
-rather than by tag, so that an upstream retag cannot silently change what we
-ran.
+Both images are pinned by digest rather than by tag, so an upstream retag
+cannot silently change what we ran. The extension does not rely on the second
+image: it runs one toolchain, Go~1.22.4, and changes only the module's
+\texttt{go} directive, which selects the loop-variable semantics
+(\S\ref{sec:extension}).
 
 \subsection{Workloads}
 
