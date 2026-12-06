@@ -315,33 +315,36 @@ Every level-2 number quoted below carries its layer.
 
 \begin{table}[h]
 \centering
-\caption{Evidence by layer. Only the first and the last two rows can be
-compared with the paper directly; the middle row is a working harness, not
-yet a measurement of the paper's setting.}
+\caption{Evidence by layer. The first, third and fourth rows can be compared
+with the paper directly; the second row is a working harness, not a
+measurement of the paper's setting.}
 \label{tab:layers}
-\begin{tabular}{@{}p{0.20\textwidth}p{0.44\textwidth}p{0.24\textwidth}@{}}
+\begin{tabular}{@{}p{0.19\textwidth}p{0.45\textwidth}p{0.24\textwidth}@{}}
 \toprule
 Layer & What was run & Comparable with the paper \\
 \midrule
-L1 --- recomputed tables \\
+L1 --- recomputed tables &
 Tables~5, 6, 7, 9 and~10 recomputed from the released workbook by our own
-parser; under the paper's assignment convention every cell matches the paper\\
+parser; under the paper's assignment convention every cell matches the paper &
 Yes, cell by cell \\
 \addlinespace
-L2 --- extracted models \\
+L2 --- extracted models &
 Three blocking bugs rebuilt as minimal models in the pinned image: the symptom
 reproduces in 3 of 3 trials, the fixed control in 3 of 3, and the runtime
-detector reports a deadlock for one of the three \\
+detector reports a deadlock for one of the three &
 No: the workload is not the original application \\
 \addlinespace
-L2 --- original applications \\
-The upstream revision rebuilt as the whole application, with the dependency
-compatibility layer pinned in the image \\
-Yes, once measured \\
+L2 --- original application &
+The upstream revision rebuilt as the whole application with the legacy
+toolchain pinned in the image: the symptom reproduces in 3 of 3 trials and the
+control completes in 3 of 3 &
+Yes, at one configuration \\
 \addlinespace
-Extension --- Go 1.21 vs 1.22 \\
-The same bug under two toolchains; the protocol is written, no data yet \\
-Yes, once measured \\
+Extension --- language version &
+The same workload on one toolchain, differing only in the module's
+\texttt{go} directive: the capture pattern appears 3 of 3 under
+\texttt{go 1.21} and is absent 3 of 3 under \texttt{go 1.22} &
+Yes, at the scale of an extracted workload \\
 \bottomrule
 \end{tabular}
 \end{table}
