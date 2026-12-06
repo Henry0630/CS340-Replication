@@ -1,12 +1,10 @@
 # Report build
 
-- Commit: `d240812`
+- Commit: `931e0d3`
 - Result: **PASS (latexmk rc=0)**
 - PDF present: yes
 
 ```
-
-[11]
 Underfull \hbox (badness 10000) in paragraph at lines 806--808
 []\TU/lmr/m/n/10.95 one unified environ-
 
@@ -40,10 +38,12 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[14] [15] [16] (./main.bbl) [17] [18] [19] [20] [21] [22] [23] (./main.aux) )
+[14] [15] [16] (./main.bbl) [17] [18] [19] [20] [21] [22] [23] [24] (./main.aux
+) )
 (see the transcript file for additional information)
-Output written on main.xdv (23 pages, 487324 bytes).
+Output written on main.xdv (24 pages, 487808 bytes).
 Transcript written on main.log.
+Latexmk: Found input bbl file 'main.bbl'
 Latexmk: Found input bbl file 'main.bbl'
 Latexmk: Log file says output to 'main.xdv'
 Latexmk: Examining 'main.log'
@@ -62,7 +62,7 @@ Running 'xdvipdfmx -E -o "main.pdf"  "main.xdv"'
 ------------
 Latexmk: applying rule 'xdvipdfmx'...
 main.xdv -> main.pdf
-[1][2][3][4][5][6][7][8][9][10][11][12][13][14][15][16][17][18][19][20][21][22][23]
-418307 bytes written
+[1][2][3][4][5][6][7][8][9][10][11][12][13][14][15][16][17][18][19][20][21][22][23][24]
+418665 bytes written
 Latexmk: All targets (main.xdv main.pdf) are up-to-date
 ```
