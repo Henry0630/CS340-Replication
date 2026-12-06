@@ -620,10 +620,12 @@ quality, because nothing in our data measures it. \\
 3. Built-in detector coverage &
 Supported in the paper, inconclusive for us &
 The paper's 2/21 and 10/20 are established in the paper. Our own
-measurement covers three extracted models: the symptom reproduces in 3/3
+measurement covers four configurations --- three extracted models and one
+complete upstream application. In the models the symptom reproduces in 3/3
 trials and the fixed control in 3/3, and the runtime detector reports a
-deadlock for one of the three. That sample cannot estimate Table~8 coverage
-over complete applications. \\
+deadlock for one of the three; in the application the buggy tree times out in
+3/3 and the fixed control completes in 3/3, with no automatic report in the
+one detector trial. That sample cannot estimate Table~8 coverage. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -778,9 +780,9 @@ What this reproduction cannot demonstrate, stated plainly:
 
 \begin{itemize}
 \item It cannot demonstrate the detector gap (Claim 3). The paper's numbers
-are quoted. Our own measurement covers three extracted models of blocking
-bugs rather than complete applications, so it cannot be compared with the
-paper's Table~8 coverage.
+are quoted. Our own measurement covers four configurations --- three extracted
+models and one complete application --- which is too small to be compared with
+the paper's Table~8 coverage over 21 blocking bugs in complete applications.
 \item It cannot demonstrate anything about fix \emph{quality}. Our level-1
 data shows which strategy was used for which cause; it cannot show that
 developers misidentified a root cause, that fixes are incomplete, or that
@@ -882,9 +884,9 @@ than claiming the bug class is closed.
 \textbf{Overall verdict: partially reproduced.} The paper's level-1
 statistics are reproduced exactly under the paper's own assignment
 convention, with every difference traced to two documented properties of the
-released dataset; the level-2 harness now runs end to end on three extracted
-models, while the application-level detector coverage and the extension
-remain unmeasured.
+released dataset; the level-2 harness runs end to end on three extracted
+models and on one complete upstream application, while the paper's
+detector-coverage estimate and the extension remain unmeasured.
 
 On the first half, the replication succeeds. Over the 169 commit-backed
 records of the pinned dataset we recover 83 blocking and 86 non-blocking bugs
@@ -910,13 +912,15 @@ half.
 
 The second half of the programme is now under way rather than not yet done.
 The environment is built and measured, the reproducer contract is in place, and
-three extracted models have been rebuilt and run end to end: the symptom
-reproduces in 3 of 3 trials, the fixed control in 3 of 3, and the runtime
-detector's verdict is recorded for each model. What is still missing is the
-part that would let those runs be compared with the paper: the models are
-extracted rather than the complete applications, so they cannot yet stand in
-for the paper's Table~8 coverage. The extension is likewise stated as a
-protocol rather than as a finding.
+three extracted models as well as one complete upstream application have been
+rebuilt and run end to end: the symptom reproduces in 3 of 3 trials, the fixed
+control completes in 3 of 3, and the runtime detector's verdict is recorded for
+every configuration. What is still missing is the part that would let those runs
+be compared with the paper: four configurations cannot estimate a 21-bug
+coverage over complete applications, and the same bug measured on two systems
+differs in two factors at once, so we do not attribute that difference to
+either. The extension is likewise stated as a protocol rather than as a
+finding.
 
 \subsection{Lessons learned}
 
@@ -978,8 +982,9 @@ The use of these tools was limited to writing and editing text and code.
 Every technical content in this report was verified by the human members
 before being committed: each number was produced by the code in this
 repository --- \texttt{make tables} for level~1, and \texttt{repro/} run logs
-for level~2 --- and re-checked against the paper. No level-2 number appears
-in this report, precisely because no run log exists yet. The AI assistants
+for level~2 --- and re-checked against the paper. Every level-2 number in
+this report comes from a run log committed under \texttt{repro/}, and each was
+checked against that log before it was written. The AI assistants
 did not run the experiments, did not choose the reproduced bugs, and did not
 make claims about the paper that are not traceable to
 \texttt{docs/claims.md}. The claims, the deviations and the conclusions are
