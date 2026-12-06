@@ -3,6 +3,12 @@ name: repro
 on:
   push:
     branches: [main]
+    paths:
+      - "repro/**"
+      - "docker/**"
+      - "tests/**"
+      - "results/raw/**"
+      - ".github/workflows/repro.yml"
   pull_request:
   workflow_dispatch:
 
@@ -259,7 +265,7 @@ jobs:
           for t in 1 2 3; do run_one fixed symptom "$t"; done
           for t in 1 2 3; do run_one buggy detector "$t"; done
 
-          OUT="results/ci/model-legacy-$(date -u +%Y%m%dT%H%MZ).md"
+          OUT="results/ci/model-legacy.md"
           {
             echo "# Extracted model of grpc-793 in the legacy Linux image"
             echo
@@ -302,5 +308,5 @@ jobs:
             echo "results unchanged"
             exit 0
           fi
-          git commit -m "repro: measure the extracted model in the legacy Linux image (1240012291 张歆海)"
+          git commit -m "repro: measure the extracted model in the legacy Linux image [skip ci] (1240012291 张歆海)"
           git push origin HEAD:main
