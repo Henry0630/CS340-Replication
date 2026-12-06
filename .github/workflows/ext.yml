@@ -62,14 +62,32 @@ jobs:
           echo
           cat "$OUT"
 
+      - name: Upload the measurement as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ext-loopcapture
+          path: results/ext/*.md
+
       - name: Commit the measurements
         run: |
-          git config user.name "1240012291 张歆海"
+          git config user.name "CS340 replication bot"
           git config user.email "1240012291@student.must.edu.mo"
           git add results/ext
           if git diff --cached --quiet; then
             echo "results unchanged"
-          else
-            git commit -m "ext: measure loop capture under go 1.21 and go 1.22 semantics (1240012291 张歆海)"
-            git push
+            exit 0
           fi
+          git commit -m "ext: measure loop capture under go 1.21 and go 1.22 semantics (1240012291 张歆海)"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "push attempt $attempt failed, rebasing and retrying"
+            sleep 5
+            git fetch origin main || true
+            git rebase origin/main || true
+          done
+          echo "::error::could not push the extension measurements"
+          exit 1
