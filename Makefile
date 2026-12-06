@@ -48,4 +48,4 @@ docker-smoke:
 clean:
 	rm -rf results/raw __pycache__ scripts/__pycache__
 check-tables:
-	python scripts/check_tables.py
+	$(PY) scripts/check_tables.py
