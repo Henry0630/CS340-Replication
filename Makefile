@@ -4,7 +4,7 @@ PY ?= python
 GO22 ?= golang:1.22.4-bookworm@sha256:0c02666907338370a3272af1b4642a184968911d2317f0bd010dcef89a081d6f
 GO21 ?= golang:1.21.13-bookworm@sha256:c6a5b9308b3f3095e8fde83c8bf4d68bd101fce606c1a0a1394522542509dda9
 
-.PHONY: help setup check tables test figures env verify docker-build docker-smoke clean
+.PHONY: help setup check tables test figures env verify docker-build docker-smoke clean check-tables
 
 help:
 	@echo "make setup         - fetch and verify the pinned dataset (data/bug_table.xlsx)"
@@ -47,3 +47,5 @@ docker-smoke:
 
 clean:
 	rm -rf results/raw __pycache__ scripts/__pycache__
+check-tables:
+	python scripts/check_tables.py
