@@ -32,9 +32,13 @@ from pptx.dml.color import RGBColor
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
-REPO = os.path.expanduser("~/Desktop/CS340-Replication")
+# The repository is derived from the location of this file, so the script
+# works in any clone and not only on this machine.  The inbox is only a
+# fallback for a member page that has not been pushed yet.
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
 INBOX = os.path.expanduser("~/.openclaw/media/inbound")
-OUT = os.path.join(REPO, "slides", "final.pptx")
+OUT = os.path.join(HERE, "final.pptx")
 
 def member_page(candidates):
     """Find a member's page file: repository first, then the chat inbox.
@@ -49,7 +53,7 @@ def member_page(candidates):
                      + "\n  ".join(candidates))
 
 
-SLIDES = os.path.join(REPO, "slides")
+SLIDES = HERE
 
 # A pushed one file per page, named S3-A.pptx and S4-A.pptx
 A_S3 = member_page([
