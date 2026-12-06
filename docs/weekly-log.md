@@ -79,6 +79,12 @@ id and full name before Sunday 23:59, and a missed week cannot be recovered.
 | 5 | 2026-12-06 | 张歆海 (B) | `docs: record the measured extension in the delivery manifest` | Deliverables |
 | 5 | 2026-12-06 | 张歆海 (B) | `report: repair the evidence-by-layer table, whose cells were terminated as rows` | Setup (§2.1) |
 | 5 | 2026-12-06 | 张歆海 (B) | `report: repair the environment table rows and describe the extension toolchain correctly` | Setup (§2.3) |
+Week 5 (11/30 - 12/06). This window contains B's extension work and the report corrections it forced, plus D's deck repairs, and A's final dataset verification. 
+| 5 | 2026-12-06 | 辛相天 (A) | `tables: add a scripted check against the published tables` | Tables |
+| 5 | 2026-12-06 | 辛相天 (A) | `env: add check-tables to Makefile` | Build |
+| 5 | 2026-12-06 | 辛相天 (A) | `docs: rewrite tables_check.md from scripted output` | Tables |
+| 5 | 2026-12-06 | 辛相天 (A) | `docs: verify table 7 fix strategies against CSV` | Tables |
+C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
 **Week 5 (11/30 - 12/06).** This window contains B's extension work and the
 report corrections it forced, plus D's deck repairs. **A and C have no
