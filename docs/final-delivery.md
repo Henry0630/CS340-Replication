@@ -41,7 +41,11 @@ CI: `.github/workflows/env.yml` (environment + legacy toolchain), `report.yml` (
 | C3 non-blocking bugs dominated by shared memory | supported (Tables 9 and 10 reproduce cell-by-cell) |
 | C4 built-in detectors miss most bugs | supported in the paper, **inconclusive for us** — 4 configurations only |
 
-Extension (Go 1.21 vs 1.22 on the loop-capture bug class): protocol defined, **runs pending** — reported as planned work, not as a result.
+Extension (Go 1.21 vs 1.22 loop-variable semantics): **measured** — the same
+workload on one toolchain, differing only in the module's `go` directive,
+captures the loop variable under `go 1.21` in 3/3 trials and does not under
+`go 1.22` in 3/3. Raw table: `results/ext/loopcapture-*.md`; job:
+`.github/workflows/ext.yml`.
 
 ## Known limitations (stated in the report)
 
