@@ -1,6 +1,6 @@
 # Report build
 
-- Commit: `931e0d3`
+- Commit: `2ea48eb`
 - Result: **PASS (latexmk rc=0)**
 - PDF present: yes
 
@@ -41,7 +41,7 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 [14] [15] [16] (./main.bbl) [17] [18] [19] [20] [21] [22] [23] [24] (./main.aux
 ) )
 (see the transcript file for additional information)
-Output written on main.xdv (24 pages, 487808 bytes).
+Output written on main.xdv (24 pages, 487844 bytes).
 Transcript written on main.log.
 Latexmk: Found input bbl file 'main.bbl'
 Latexmk: Found input bbl file 'main.bbl'
@@ -63,6 +63,6 @@ Running 'xdvipdfmx -E -o "main.pdf"  "main.xdv"'
 Latexmk: applying rule 'xdvipdfmx'...
 main.xdv -> main.pdf
 [1][2][3][4][5][6][7][8][9][10][11][12][13][14][15][16][17][18][19][20][21][22][23][24]
-418665 bytes written
+418628 bytes written
 Latexmk: All targets (main.xdv main.pdf) are up-to-date
 ```
