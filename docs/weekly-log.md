@@ -39,21 +39,57 @@ this table together, so every line here must correspond to a real commit.
 | 2 | 2026-11-14 | 郭子嘉 (D) | `report: correct cover-page reference to a file the repo does not contain` | Reproduction Setup |
 | 2 | 2026-11-14 | 郭子嘉 (D) | `docs: move the deviation register to a filename the role table leaves free` | Deviations |
 | 2 | 2026-11-14 | 郭子嘉 (D) | `report: make the report compile and keep every table inside the text width` | Reproduction Setup, Analysis of Discrepancies |
-| 2 | 2026-11-14 | 郭子嘉 (D) | `report: replace the pending environment rows with the measured values` | Reproduction Setup, Claims |
-| 2 | 2026-11-14 | 郭子嘉 (D) | `meta: merge B's measured experiment environment into main` | Reproduction Setup |
+| 2 | 2026-11-15 | 郭子嘉 (D) | `report: replace the pending environment rows with the measured values` | Reproduction Setup, Claims |
+| 2 | 2026-11-15 | 郭子嘉 (D) | `meta: merge B's measured experiment environment into main` | Reproduction Setup |
 | 2 | 2026-11-15 | 郭子嘉 (D) | `report: fix the remaining LaTeX errors so the PDF builds cleanly` | Reproduction Setup, Analysis of Discrepancies |
 | 2 | 2026-11-15 | 郭子嘉 (D) | `docs: point the role table at the real deviations file and log the merge` | Team division |
 | 2 | 2026-11-15 | 郭子嘉 (D) | `docs: align the weekly log with the commit subjects` | Contribution Statement |
 | 2 | 2026-11-14 | Henry0630 (repo owner) | `Update team members in README.md` | Team division |
 | 2 | 2026-11-14 | Henry0630 (repo owner) | `Update 郭子嘉's ID in README.md` | Team division |
-| 2 | 2026-11-14 | 辛相天 (A) | `dataset: verify all recomputed tables cell by cell against paper` | Tables, Deviations |
-| 2 | 2026-11-15 | 辛相天 (A) | `dataset: add deviations table and BoltDB gap analysis` | Deviations |
+| 2 | 2026-11-15 | 辛相天 (A) | `dataset: verify all recomputed tables cell by cell` — verified each recomputed table against the paper | Tables, Deviations |
+| 2 | 2026-11-15 | 辛相天 (A) | `Add files via upload` — added the deviations table and the BoltDB gap analysis | Deviations |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `docs: record measured week-two repro results and limits` | Deliverables |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `docs: record week-two reproducer status and C1-C4 wording` | Deliverables |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `meta: keep CI environment measurement on c-repro` | — |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `meta: sync week-two requirements from main` | — |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `repro: add 3 working reproducers for blocking bugs` | Results (§3.5) |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `repro: align runners with week-two exit and log contract` | Reproduction Setup |
+| 2 | 2026-11-15 | 谢昊桐 (C) | `repro: run three models in pinned Docker image` | Results (§3.5) |
+| 2 | 2026-11-15 | 郭子嘉 (D) | `docs: list every week-two commit in the weekly log` | Contribution Statement |
 | 3 | 2026-11-22 | 辛相天 (A) | `dataset: verify all recomputed tables cell by cell and add extracted model note` | Tables, Deviations |
+| 3 | 2026-11-21 | 张歆海 (B) | `docs: keep list numbering when items are hard-wrapped` | Deliverables |
+| 3 | 2026-11-21 | 张歆海 (B) | `env: add a pinned legacy toolchain for pre-modules upstream revisions` | Reproduction Setup |
+| 3 | 2026-11-21 | 张歆海 (B) | `env: fix the clone URL for host-qualified import paths` | Reproduction Setup |
+| 3 | 2026-11-21 | 张歆海 (B) | `env: publish the week-three environment measurement for the legacy toolchain` | Reproduction Setup |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `docs: add the week-three plan and update the weekly log` | Contribution Statement |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `meta: merge A cell-by-cell verification into main` | — |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `meta: normalise line endings of the merged deviation notes` | — |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `meta: wire the dataset regression suite into make test` | — |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `report: add the evidence-by-layer table to the results` | Results (§3.1) |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `report: fold the measured week-two reproducer results into the report` | Results (§3.5) |
+| 3 | 2026-11-21 | 郭子嘉 (D) | `report: record the pinned legacy toolchain in the environment table` | Setup (§2.3) |
+| 3 | 2026-11-22 | 谢昊桐 (C) | `docs: compare application-level and extracted-model detector outcomes` | Deliverables |
+| 3 | 2026-11-22 | 谢昊桐 (C) | `meta: sync week-three requirements from main` | — |
+| 3 | 2026-11-22 | 谢昊桐 (C) | `repro: improve week-three evidence and reporting` | Reproduction Setup |
+| 3 | 2026-11-22 | 谢昊桐 (C) | `repro: run the full application build for one blocking bug` | Results (§3.5) |
+| 3 | 2026-11-22 | 辛相天 (A) | `docs: update weekly log for week 3` | Contribution Statement |
 | 4 | 2026-11-27 | 张歆海 (B) | `slides: add S7 critical-analysis page and speaker notes` | Presentation |
 | 4 | 2026-11-29 | 张歆海 (B) | `slides: add the S7 page as a copyable pptx` | Presentation |
 | 4 | 2026-11-29 | 郭子嘉 (D) | `slides: add the assembled deck and week-four weekly log` | Presentation |
-| 4 | 2026-11-29 | 辛相天 (A) | `dataset: add figures and extension data for the final report` | Tables, Figures, Traceability |
-| 4 | 2026-11-29 | 辛相天 (A) | `slides: add slide 3 and 4 by A` | Presentation |
+| 4 | 2026-11-29 | 辛相天 (A) | `Add files via upload` — added report/figures/*.png and the extension data | Tables, Figures, Traceability |
+| 4 | 2026-11-29 | 辛相天 (A) | `Add files via upload` — added slides/S3-A.pptx and slides/S4-A.pptx | Presentation |
+| 4 | 2026-11-29 | 辛相天 (A) | `Add files via upload` — added results/tables/*.csv, the recomputed table data | Tables |
+| 4 | 2026-11-29 | 辛相天 (A) | `Add tables_check.md for cell-by-cell verification` — added docs/tables_check.md | Tables |
+| 4 | 2026-11-29 | 辛相天 (A) | `Add documentation for deviations from paper setup` — added docs/deviations.md | Deviations |
+| 4 | 2026-11-29 | 辛相天 (A) | `Create traceability.md` — added docs/traceability.md | Traceability |
+| 4 | 2026-11-29 | 谢昊桐 (C) | `docs: confirm the final-week contributor account` | Deliverables |
+| 4 | 2026-11-29 | 谢昊桐 (C) | `meta: sync final-week team changes` | — |
+| 4 | 2026-11-29 | 谢昊桐 (C) | `repro: preserve container arguments and publish final-week evidence` | Reproduction Setup |
+| 4 | 2026-11-29 | 谢昊桐 (C) | `repro: publish measured Linux application results and environment` | Results (§3.5) |
+| 4 | 2026-11-29 | 辛相天 (A) | `docs: add week 4 log for A` | Deliverables |
+| 4 | 2026-11-29 | 辛相天 (A) | `docs: update weekly log for slides submission` | Contribution Statement |
+| 4 | 2026-11-29 | 郭子嘉 (D) | `meta: merge C's week-three reproduction work` | — |
+| 4 | 2026-11-29 | 郭子嘉 (D) | `meta: merge D slide pages and speaking script into main` | — |
 
 **Week 4 (11/23 - 11/29).** The rows above are the commits that exist in this window:
 B's two ``slides:`` commits and the deck this row belongs to. **A and C had not pushed
@@ -82,8 +118,17 @@ id and full name before Sunday 23:59, and a missed week cannot be recovered.
 Week 5 (11/30 - 12/06). This window contains B's extension work and the report corrections it forced, plus D's deck repairs, and A's final dataset verification. 
 | 5 | 2026-12-06 | 辛相天 (A) | `tables: add a scripted check against the published tables` | Tables |
 | 5 | 2026-12-06 | 辛相天 (A) | `env: add check-tables to Makefile` | Build |
-| 5 | 2026-12-06 | 辛相天 (A) | `docs: rewrite tables_check.md from scripted output` | Tables |
-| 5 | 2026-12-06 | 辛相天 (A) | `docs: verify table 7 fix strategies against CSV` | Tables |
+| 5 | 2026-12-06 | 辛相天 (A) | `Update weekly-log.md` — recorded the week-five commits in this log | Contribution Statement |
+| 5 | 2026-12-06 | 张歆海 (B) | `docs: add the week-five rows to the contribution log` | Contribution Statement |
+| 5 | 2026-12-06 | 张歆海 (B) | `docs: record the five-configuration detector finding in the manifest` | Deliverables |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: add the same-image model measurement and the environment table` | Setup (§2.3) |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: cite the published artifact and run id for the same-image measurement` | Report |
+| 5 | 2026-12-06 | 张歆海 (B) | `report: give the environment table fixed columns so its long paths cannot overflow` | Setup (§2.3) |
+| 5 | 2026-12-06 | 张歆海 (B) | `repro: drop the duplicate model-legacy results from the repeated runs` | Results (§3.5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `repro: keep one model-legacy result file and stop re-running on documentation only` | Results (§3.5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `repro: measure the extracted model in the legacy Linux image, closing the OS/CGO confound` | Results (§3.5) |
+| 5 | 2026-12-06 | 张歆海 (B) | `repro: retry the results push so the model-legacy file always lands` | Results (§3.5) |
+| 5 | 2026-12-06 | 辛相天 (A) | `docs: record A's week 5 commits in weekly log` | Contribution Statement |
 C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
 ### Completeness note
@@ -93,7 +138,11 @@ C's pending work is listed in the group checklist; each member still needs a com
 
 This table lists every commit in the repository that carries a student id
 and a `docs`/`report`/`meta`/`data`/`env`/`repro` scope, plus the
-repository owner's README updates. The automated
+repository owner's README updates, plus the commits that 辛相天 (A) made
+through the GitHub web interface. Those web-interface commits carry
+subjects that GitHub generated, so each of those rows quotes the subject
+as it appears in `git log` and names the files the commit added.
+Commits that only created or removed a placeholder file are not listed. The automated
 `ci: publish measured environment ...` commits made by
 `github-actions[bot]` are not listed individually; they republish the
 measured environment block that B's `env:` commits produce.
