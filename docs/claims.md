@@ -145,11 +145,14 @@ no reinterpretation:
 
 - **Table 10** (non-blocking fix strategies) matches the paper in **all 35
   cells**, including the total row.
-- **Table 7** (blocking fix strategies) matches in every cell **except three**,
+- **Table 7** (blocking fix strategies) matches in every cell **except four**,
   each traced to the data-scope causes above: Mutex/Misc 2 → 1, Wait/Remove
-  1 → 2, ChanWith/Remove 4 → 3. Its Remove total of 21 is 21 *cause
+  1 → 2, ChanWith/Remove 4 → 3, and the Misc total 10 → 9, which follows the
+  Mutex cell. So 31 of the 35 cells match. Its Remove total of 21 is 21 *cause
   assignments* from 20 distinct records, because the doubly-labelled
-  `kubernetes#11298` contributes to two cause rows.
+  `kubernetes#11298` contributes to two cause rows. Under the paper's own
+  assignment convention — the two issue-only rows included and
+  `kubernetes#11298` given one cause — every cell matches, totals included.
 
 **Verdict: supported for the counts, and deliberately not extended.** The
 non-traditional majority reproduces at 55.6 %, and the cause-to-fix-strategy
@@ -238,7 +241,13 @@ the paper's 2/21 blocking-bug detection remains the paper's figure.
 The November 29 Linux application row uses the same Go 1.12.17 as Windows but
 changes OS, CGO and containerization together. Its failure to report the deadlock
 is a measured difference, not evidence identifying which change caused it.
-The Linux Go 1.12 extracted-model comparison has not been run.
+The Linux Go 1.12 extracted-model comparison has since been run, in the
+same legacy image as the application: `results/ci/model-legacy.md` (run
+47662862429) records 3/3 buggy timeouts, 3/3 fixed completions and **0/3**
+detector reports for the extracted model under Go 1.12.17 on Linux with CGO
+enabled. Together with the Windows row this is the same workload in two
+environments, and the detector's verdict differs between them while the Go
+version does not.
 
 ## Extension — does Go 1.22 close the loop-variable bug class?
 
@@ -247,9 +256,13 @@ as it was written in 2015–2018. The loop-variable semantics change is a
 **later** language change (Go 1.22); it is not a claim made by the 2019 paper,
 and it is not a result we may claim until we have run it.
 
-**Ours (planned).** The only factor we change is the Go language version: the
-same image, `golang:1.21.13-bookworm` vs `golang:1.22.4-bookworm`. Go 1.22
-gave each loop iteration its own variables.
+**The design that was run.** The factor changed is the language semantics the
+module selects, not the container tag: the same toolchain, runner, source file
+and workload in both arms, differing only in the module's `go` directive.
+Switching a container tag alone would not have been evidence that the
+intended semantics changed, and the earlier plan to swap
+`golang:1.21.13-bookworm` against `golang:1.22.4-bookworm` was replaced by
+this tighter design for that reason.
 
 **Controls we must record, or the comparison proves nothing:**
 
@@ -264,14 +277,34 @@ semantics remove selected *loop-capture* symptoms; anonymous-function bugs
 involving other shared state need not disappear. Source, input, dependencies
 and every other setting are held fixed.
 
-**Status.** Planned. B builds and pins the images, C runs the comparison. No
-extension result is claimed in this report.
+**Status (measured 2026-12-06).** The comparison has been run. B's CI job
+(`.github/workflows/ext.yml`, run 47645003716) builds the same workload under
+both language semantics and records the result in
+`results/ext/loopcapture-20261206T1140Z.md`: under `go 1.21` semantics all
+eight workers observe the same value, `8,8,8,8,8,8,8,8`, in 3 of 3 trials
+(the captured-variable symptom); under `go 1.22` each worker observes its
+own iteration, `0,1,2,3,4,5,6,7`, in 3 of 3 trials. The barrier in the
+workload removes scheduler dependence, so the verdict is deterministic
+rather than a racy outcome.
 
-**Final-week audit (2026-11-29).** Protocol defined, runs pending for both
-Go 1.21.13 and Go 1.22.4. The environment measurements are smoke tests, not
-the loop-capture comparison. The [updated C report](../repro/week3-results.md)
-records the remaining steps and links the archived November 22 application
-evidence; none of those mutex-deadlock trials is an extension experiment.
+**Ours (measured).** One toolchain (Go 1.22.4), one runner, one source file,
+one workload, three trials per arm. The directive is read back with
+`go list -m -f '{{.GoVersion}}'` and the toolchain with `go version`, so the
+language semantics that actually applied are recorded rather than assumed.
+
+This is a **narrow** result and it is stated narrowly. It shows that the
+loop-capture symptom this workload reproduces disappears under the new
+semantics, which supports the paper's diagnosis of the mechanism. It does
+**not** show that the paper's eleven real programs are fixed: those are
+complete applications whose bugs involve other shared state, and we did not
+rebuild them. The report's extension section quotes the measurement and stops
+there.
+
+**History.** The protocol was defined on 2026-11-29, when the comparison was
+still planned and the environment measurements were smoke tests rather than
+the loop-capture comparison; see the
+[updated C report](../repro/week3-results.md) for the state at that time. The
+measurement above supersedes it.
 
 ## Rule
 

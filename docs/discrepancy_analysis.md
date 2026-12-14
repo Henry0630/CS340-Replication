@@ -101,7 +101,11 @@ the published value.
 | Mutex / Misc | 2 | 1 | −1 | excluded `boltdb#392` |
 | Wait / Remove | 1 | 2 | +1 | `kubernetes#11298` second label |
 | Chan w/ / Remove | 4 | 3 | −1 | excluded `boltdb#240` |
+| Total / Misc | 10 | 9 | −1 | follows the Mutex / Misc cell |
 | all other cells | — | — | 0 | — |
+
+Four of the 35 cells therefore differ and 31 match, and the fourth is the
+Misc total, which follows the Mutex cell rather than being independent.
 
 **Tables 9 and 10 — non-blocking causes and fix strategies**
 
@@ -157,6 +161,15 @@ logs under `repro/` and the Go version, image digest, `GOMAXPROCS`,
 `CGO_ENABLED` and the run count recorded alongside them, as
 `docs/environment.md` and `repro/README.md` require.
 
+The same `grpc-793` model was later run in the legacy Linux image, so that
+the model and the complete application share one environment:
+`results/ci/model-legacy.md` (run 47662862429) records 3/3 buggy timeouts,
+3/3 fixed completions and **0/3** detector reports under Go 1.12.17 on Linux
+with CGO enabled. The report's detector table lines the four rows up: the
+same model reports the deadlock under Go 1.12.17 on Windows with CGO
+disabled and stays silent under the same Go version on Linux with CGO
+enabled, so the verdict follows the environment rather than the Go version.
+
 **Why this does not estimate the paper's Table 8 coverage.** These are
 `extracted_model` runs, not whole-application rebuilds: they copy the relevant
 upstream synchronisation out of the original program and replace the
@@ -182,5 +195,10 @@ Recorded so that no reviewer has to infer them:
   properties.
 - We do **not** claim that the race detector "missed more than half" of the
   non-blocking sample: it detected exactly half (10/20).
-- We do **not** claim any Go 1.22 result. The extension is a planned
-  experiment with a recorded protocol, not a finding.
+- We do **not** claim that Go 1.22 fixes the paper's eleven real programs.
+  The extension is measured on one extracted workload: the loop-capture
+  symptom appears in 3 of 3 trials under `go 1.21` semantics and is absent
+  in 3 of 3 under `go 1.22`. That is evidence about the mechanism, not an
+  estimate of how many production bugs the language change retires, and a
+  workload written to exhibit capture will capture it under the old
+  semantics by construction.
