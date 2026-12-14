@@ -62,7 +62,7 @@ Claim 1 and Claim 3 · Tu et al., ASPLOS 2019, Tables 5, 6, 8, 12 ·
 ## S2 - Three layers (17 s, 0:28-0:45)
 
 > We split the replication into three layers.
-> L1 recomputes the paper's tables; L2 rebuilds the bugs and re-runs the detectors; the Go 1.21 versus 1.22 extension is still pending.
+> L1 recomputes the paper's tables; L2 rebuilds the bugs and re-runs the detectors; the extension measures the loop-variable change on one workload.
 > Every level-2 number says extracted_model or original_application.
 
 **Sources:** `report/main.tex` §1.3 (scope) · `docs/claims.md` ·
@@ -73,8 +73,10 @@ Claim 1 and Claim 3 · Tu et al., ASPLOS 2019, Tables 5, 6, 8, 12 ·
   written to `results/tables/*.csv` by `scripts/parse_dataset.py`.
 - Level two: three extracted models, plus one application-level bug
   (grpc-793) built from the real upstream grpc-go tree - C's pages 5 and 6.
-- Extension: protocol defined, runs pending. We say exactly that rather than
-  quoting a number we have not produced.
+- Extension: measured on one extracted workload. Under `go 1.21` semantics the
+  loop-capture symptom appears in 3 of 3 trials; under `go 1.22` it is absent
+  in 3 of 3. We state it as a mechanism result on one workload, not as a claim
+  about the paper's eleven real programs.
 - The extracted_model / original_application label is not bookkeeping: the
   paper's Table 8 coverage is an application-level measurement, so a number
   from an extracted model cannot be compared with it.
@@ -100,8 +102,10 @@ Claim 2, Claim 3) · `docs/weekly-log.md`
   paper's; our own comparable coverage is unmeasured, so we report the
   negative result rather than an estimate.
 - **Overall: partially reproduced.** If asked why not simply "reproduced":
-  because the level-2 detector coverage and the extension are not measured
-  yet, and we would rather report that gap than fill it with an estimate.
+  because our comparable coverage over complete applications is still
+  unmeasured, and we would rather report that gap than fill it with an
+  estimate. The extension is measured, but only at the scale of one
+  extracted workload.
 
 ---
 
@@ -110,12 +114,17 @@ Claim 2, Claim 3) · `docs/weekly-log.md`
 `171` · `85 / 86` · `49 of 85` · `2 of 21` · `10 of 20` · `94 / 169 =
 55.6 %` · `169` · `83 / 86` · `105 / 65`
 
+Extension (ours, one workload): `3 / 3` capture under `go 1.21`, `0 / 3`
+under `go 1.22`.
+
 ## Hard rules for these four pages
 
 - The 171, the 49, the 2 of 21 and the 10 of 20 are **the paper's** numbers.
   Say "the paper" when quoting them.
 - 94 of 169 is **our** number (Claim 2); 105 and 65 are ours (Table 5).
 - Never quote a coverage figure of our own: our comparable detector coverage
-  is unmeasured, and the extension has no result yet.
-- If a question asks about the extension, the answer is "protocol defined,
-  runs pending" - not a number.
+  over complete applications is unmeasured.
+- If a question asks about the extension, the answer is the measured one:
+  3 of 3 trials capture under `go 1.21`, 0 of 3 under `go 1.22`, on one
+  extracted workload. Say plainly that it does not extend to the paper's
+  eleven real programs.

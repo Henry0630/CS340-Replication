@@ -278,7 +278,7 @@ rows = [
     ["Layer", "What we did", "Artefact"],
     ["L1 - statistics", "Recompute the paper's five tables", "results/tables/*.csv"],
     ["L2 - reproduction", "Rebuild bugs, re-run the detectors", "repro/*/logs"],
-    ["Extension", "Loop-capture bug, Go 1.21/1.22", "runs pending"],
+    ["Extension", "Loop capture, go 1.21 vs 1.22", "results/ext/*.md"],
 ]
 table(s, Inches(0.67), Inches(2.05), Inches(12.0), Inches(3.25), rows,
       [3.0, 5.6, 3.4], row_h=0.8)
@@ -292,7 +292,7 @@ notes(s, """SLIDE 2 | D | Target: 17 seconds | Group timing: 0:28-0:45
 
 SPEECH
 We split the replication into three layers.
-L1 recomputes the paper's tables; L2 rebuilds the bugs and re-runs the detectors; the Go 1.21 versus 1.22 extension is still pending.
+L1 recomputes the paper's tables; L2 rebuilds the bugs and re-runs the detectors; the extension measures the loop-variable change on one workload.
 Every level-2 number says extracted_model or original_application.
 
 SOURCES
@@ -306,8 +306,10 @@ Level one: 169 commit-backed records, 83 blocking and 86 non-blocking,
 written to results/tables/*.csv by scripts/parse_dataset.py.
 Level two: three extracted models, plus one application-level bug
 (grpc-793) built from the real upstream grpc-go tree - C's pages 5 and 6.
-Extension: protocol defined, runs pending. We say exactly that rather than
-quoting a number we have not produced.
+Extension: measured on one extracted workload. Under go 1.21 semantics the
+loop-capture symptom appears in 3 of 3 trials, under go 1.22 it is absent in
+3 of 3. We state it as a mechanism result on one workload, not as a claim
+about the paper's eleven real programs.
 The extracted_model / original_application label is not bookkeeping: the
 paper's Table 8 coverage is an application-level measurement, so a number
 from an extracted model cannot be compared with it.""")
@@ -332,7 +334,7 @@ table(s, Inches(0.67), Inches(2.05), Inches(12.0), Inches(3.25), rows,
       [5.2, 6.8], row_h=0.8)
 
 text(s, Inches(0.67), Inches(5.50), Inches(12.0), Inches(0.60),
-     ["Still missing: coverage across the full bug set, and the extension"],
+     ["Still missing: coverage over complete applications"],
      EMPH_SZ, bold=True, color=TEAL, label="S9 emphasis")
 source(s, "report/main.tex  ·  docs/claims.md  ·  docs/weekly-log.md")
 page_number(s, 9)
@@ -358,8 +360,9 @@ Claim 3: the paper's 2 of 21 deadlock and 10 of 20 race findings are the
 paper's; our own comparable coverage is unmeasured, so we report the
 negative result rather than an estimate.
 Overall: partially reproduced. If asked why not simply "reproduced": because
-the level-2 detector coverage and the extension are not measured yet, and we
-would rather report that gap than fill it with an estimate.""")
+our comparable coverage over complete applications is still unmeasured, and we
+would rather report that gap than fill it with an estimate. The extension is
+measured, but only at the scale of one extracted workload.""")
 prs.save(os.path.join(OUT, "S9-D.pptx"))
 print("wrote S9-D.pptx")
 print("all four pages passed the fit check")
