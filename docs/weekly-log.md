@@ -138,7 +138,8 @@ Week 5 (11/30 - 12/06). This window contains B's extension work and the report c
 | 6 | 2026-12-15 | 郭子嘉 (D) | `meta: ignore the rendered slide previews` | — |
 | 6 | 2026-12-15 | 郭子嘉 (D) | `report: number the bibliography heading in English` | Writing Quality (references) |
 | 6 | 2026-12-15 | 郭子嘉 (D) | `slides: track C's member page file so the deck can be rebuilt from a clean clone` | Reproducibility (slides) |
-| 6 | 2026-12-15 | 贝 | `report: rewrite the prose in the plain English of the reviewed draft` | All sections |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `report: rewrite the prose in the plain English of the reviewed draft` | All sections |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `report: write the report prose in our own words instead of porting the reference draft` | All sections |
 C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
 ### Completeness note
