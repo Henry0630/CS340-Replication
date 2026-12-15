@@ -136,6 +136,7 @@ Week 5 (11/30 - 12/06). This window contains B's extension work and the report c
 | 6 | 2026-12-15 | 郭子嘉 (D) | `report: keep every table beside the text that cites it, number the captions in English and remove the overfull boxes` | Writing Quality (all tables and figures) |
 | 6 | 2026-12-15 | 郭子嘉 (D) | `docs: align the delivery manifest with the report's three claims and the BoltDB scope` | Final delivery manifest |
 | 6 | 2026-12-15 | 郭子嘉 (D) | `meta: ignore the rendered slide previews` | — |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `report: number the bibliography heading in English` | Writing Quality (references) |
 C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
 ### Completeness note
