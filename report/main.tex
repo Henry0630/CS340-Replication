@@ -13,6 +13,9 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\tablename}{Table}
+\renewcommand{\figurename}{Figure}
 \usepackage{pdfpages}
 
 \newcommand{\eg}{e.g.}
@@ -23,7 +26,7 @@
 A Replication}
 \author{Group 5:\\
 辛相天 (1240006592) \\ 张歆海 (1240012291) \\ 谢昊桐 (1230022122) \\ 郭子嘉 (1240015875)}
-\date{2026-12-06}
+\date{2026-12-15}
 
 \begin{document}
 
@@ -161,7 +164,7 @@ reproduction: the pinned upstream artefact, the commit it is taken from, and
 which files we wrote rather than modified.
 
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Starting point of the reproduction.}
 \label{tab:starting}
@@ -172,7 +175,7 @@ Item & Value \\
 Upstream dataset & \texttt{system-pclub/go-concurrency-bugs} \\
 Pinned commit & \texttt{f2655063a2278cff64a51121b73801eda05fdcfa} \\
 Artefact used & \texttt{bug table.xlsx} (unmodified) \\
-SHA-256 & \nolinkurl{a0e5f0103600b3c394b86cb975f403789366f0190312019fae648de0cd8e3235} \\
+SHA-256 & {\footnotesize\texttt{a0e5f0103600b3c394b86cb975f403789366f0190312019fae648de0cd8e3235}} \\
 Licence & none stated upstream; redistributed unmodified with credit, for academic replication \\
 Files modified upstream & none --- the dataset is read-only input \\
 Files written by us & \texttt{scripts/}, \texttt{docs/}, \texttt{results/tables/}, \texttt{repro/}, \texttt{report/} \\
@@ -181,7 +184,7 @@ Files written by us & \texttt{scripts/}, \texttt{docs/}, \texttt{results/tables/
 \end{table}
 
 The dataset is obtained by script, never by hand: \texttt{make setup} runs
-\texttt{scripts/fetch\_dataset.py}, which downloads the pinned commit, verifies
+\nolinkurl{scripts/fetch_dataset.py}, which downloads the pinned commit, verifies
 the checksum, and refuses to replace an existing file whose hash does not
 match. \texttt{make check} verifies without downloading. Every number in this
 report therefore comes from a pinned input that a clean checkout can obtain
@@ -223,7 +226,7 @@ in under two seconds. The level-2 experiments are a different matter: hang
 detection, timeout behaviour, signal delivery and the race detector are
 operating-system dependent, so they must run on Linux.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Execution environment. The level-2 rows are \emph{measured}: the
 images were built and their toolchain recorded by \texttt{docker/verify.sh}
@@ -244,13 +247,13 @@ Extension toolchain & Go~1.22.4 from \texttt{setup-go} on \texttt{ubuntu-22.04};
 Measurement host & GitHub Actions \texttt{ubuntu-22.04}, 4 vCPU, Docker 28.0.4 (\texttt{overlay2}) \\
 Host OS / kernel & Ubuntu 22.04.5 LTS, \texttt{Linux 6.8.0-1070-azure x86\_64} \\
 Container OS & Debian GNU/Linux 12 (bookworm) \\
-Base image, main & \nolinkurl{0c02666907338370a3272af1b4642a184968911d2317f0bd010dcef89a081d6f} (tag \texttt{golang:1.22.4-bookworm}) \\
-Base image, control & \nolinkurl{c6a5b9308b3f3095e8fde83c8bf4d68bd101fce606c1a0a1394522542509dda9} (tag \texttt{golang:1.21.13-bookworm}) \\
+Base image, main & {\footnotesize\texttt{0c02666907338370a3272af1b4642a184968911d2317f0bd010dcef89a081d6f}} (tag \texttt{golang:1.22.4-bookworm}) \\
+Base image, control & {\footnotesize\texttt{c6a5b9308b3f3095e8fde83c8bf4d68bd101fce606c1a0a1394522542509dda9}} (tag \texttt{golang:1.21.13-bookworm}) \\
 Image size / build time & 944\,MB, 34\,s cold and 19\,s warm (Go~1.22); 934\,MB, 32\,s cold and 17\,s warm (Go~1.21) \\
 Compiler (\texttt{gcc --version}) & \texttt{gcc (Debian 12.2.0-14) 12.2.0} \\
 Race detector & verified: the build-time smoke test reports \texttt{DATA RACE} \\
 Legacy toolchain & \texttt{go1.12.17 linux/amd64} with \texttt{GO111MODULE=off} and \texttt{GOPATH=/work/gopath} \\
-Legacy base image & \nolinkurl{734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc} (bookworm-slim) \\
+Legacy base image & {\footnotesize\texttt{734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc}} (bookworm-slim) \\
 Verified legacy target & \texttt{github.com/boltdb/bolt} \texttt{v1.3.1} (2017-07-17), pre-modules, build OK \\
 \texttt{GOMAXPROCS} & 4, fixed in the \texttt{Dockerfile} \\
 \texttt{CGO\_ENABLED} & 1 (the race detector requires cgo) \\
@@ -314,7 +317,7 @@ not equally strong. Table\ref{tab:layers} states, for each layer, what was
 actually run and whether the result can be compared with the paper directly.
 Every level-2 number quoted below carries its layer.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Evidence by layer. The first, third and fourth rows can be compared
 with the paper directly; the second row is a working harness, not a
@@ -358,7 +361,7 @@ published Table~5, and Figure~\ref{fig:taxonomy} shows the same comparison
 graphically. The paper's columns are the behaviour split and the cause
 split; ours are computed from the pinned workbook.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Behaviour and cause taxonomy, per application. The published
 Table~5 is shown beside our recomputation over the 169 commit-backed
@@ -384,7 +387,7 @@ Total       & \textbf{85} & \textbf{83} & 86 & 86 & 105 & 105 & \textbf{66} & \t
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_taxonomy.png}
 \caption{Behaviour and cause counts per application, paper against ours.
@@ -405,7 +408,7 @@ Table~\ref{tab:t6} gives the causes of blocking bugs, our recomputation of
 paper Table~6, and Figure~\ref{fig:causes} compares the two, both per
 application and per cause category.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Causes of blocking bugs, per application, beside the published
 Table~6.}
@@ -429,7 +432,7 @@ Total       & \textbf{27} & 5 & \textbf{4} & 29 & \textbf{15} & 4 & \textbf{85} 
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_blocking_causes.png}
 \caption{Causes of blocking bugs, paper against ours. The left panel
@@ -453,7 +456,7 @@ part of the paper's dataset that carries no overlapping labels, and it
 reproduces without qualification. Figure~\ref{fig:fixes} shows the
 distribution of fix strategies for blocking bugs, grouped by cause.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_fix_strategies.png}
 \caption{Fix strategies for blocking bugs, grouped by cause. Each bar is
@@ -518,7 +521,7 @@ constructs, and it is a supplementary workbook-label count rather than a
 column of the five published tables; the source coordinates travel with the
 number wherever it is used.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_nontraditional.png}
 \caption{Non-traditional label share by behaviour. 94 of the 169
@@ -600,21 +603,21 @@ setting; we do not attribute the difference between them to either one, but
 one of the three candidate factors has now been eliminated by a run rather
 than by argument.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{The same workload, four environments. The extracted model and the
 complete application are the same bug (\texttt{grpc-go\#793}) at two levels of
 fidelity; the detector's verdict tracks the environment rather than the
 toolchain. Counts are trials with the outcome over trials run.}
 \label{tab:detector}
-\begin{tabular}{@{}p{0.12\textwidth}p{0.26\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.22\textwidth}@{}}
+\begin{tabular}{@{}p{0.12\textwidth}p{0.22\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.30\textwidth}@{}}
 \toprule
 Workload & Environment & Symptom & Detector report & Source \\
 \midrule
-model & Go 1.22.4, Linux, CGO on & 3/3 timeout & 0/1 & \texttt{repro/week2-results.md} \\
-model & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/3 & \texttt{results/ci/model-legacy.md} (run 47662862429) \\
-model & Go 1.12.17, Windows, CGO off & 3/3 deadlock & 1/1 & \texttt{repro/grpc-793/app/evidence/} \\
-application & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/1 & \texttt{repro/week3-results.md} \\
+model & Go 1.22.4, Linux, CGO on & 3/3 timeout & 0/1 & \nolinkurl{repro/week2-results.md} \\
+model & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/3 & \nolinkurl{results/ci/model-legacy.md} (run 47662862429) \\
+model & Go 1.12.17, Windows, CGO off & 3/3 deadlock & 1/1 & \nolinkurl{repro/grpc-793/app/evidence/} \\
+application & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/1 & \nolinkurl{repro/week3-results.md} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -640,7 +643,7 @@ has reproduced anything.
 
 Table~\ref{tab:verdicts} summarises the verdict on each of the three claims we test, together with the evidence behind it. Every verdict is one of the four the report format asks for: supported, partially supported, not supported, or inconclusive.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Verdict on each tested claim, with the evidence behind it.}
 \label{tab:verdicts}
@@ -710,7 +713,7 @@ the \texttt{Chan w/} column of the blocking-cause table and in the
 Table~\ref{tab:gaps} quantifies every gap, in absolute counts and relative
 to the paper's value.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Every gap between the paper's published values and ours, with
 absolute and relative differences. Relative differences are taken against the
@@ -796,7 +799,7 @@ paper's setup.
 Beyond the dataset, the report must record the setting differences between
 the paper and our study.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Setup deviations from the paper.}
 \label{tab:deviations}
@@ -919,7 +922,7 @@ Table~\ref{tab:ext} gives the per-trial rows; the raw table is
 \texttt{.github/workflows/ext.yml} (run 47645003716) and committed with the
 report.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \caption{Extension: loop capture under the two language versions. Same
 toolchain, same runner, same source file; only the module's \texttt{go}
