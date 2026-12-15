@@ -129,6 +129,13 @@ Week 5 (11/30 - 12/06). This window contains B's extension work and the report c
 | 5 | 2026-12-06 | 张歆海 (B) | `repro: measure the extracted model in the legacy Linux image, closing the OS/CGO confound` | Results (§3.5) |
 | 5 | 2026-12-06 | 张歆海 (B) | `repro: retry the results push so the model-legacy file always lands` | Results (§3.5) |
 | 5 | 2026-12-06 | 辛相天 (A) | `docs: record A's week 5 commits in weekly log` | Contribution Statement |
+| 6 | 2026-12-14 | 郭子嘉 (D) | `docs: reconcile the extension status with the measured result and check Table 7 against the paper` | Results (§3.5), Extension (§5) |
+| 6 | 2026-12-14 | 郭子嘉 (D) | `report: add the Misc total to the Table 7 gap table` | Analysis of Discrepancies (§4.3) |
+| 6 | 2026-12-14 | 郭子嘉 (D) | `slides: state the measured extension result on pages 2 and 9 and rebuild the deck` | Extension (§5) |
+| 6 | 2026-12-14 | 郭子嘉 (D) | `docs: make every weekly-log row point at a real commit and add the missing 42 rows` | Contribution Statement |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `report: keep every table beside the text that cites it, number the captions in English and remove the overfull boxes` | Writing Quality (all tables and figures) |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `docs: align the delivery manifest with the report's three claims and the BoltDB scope` | Final delivery manifest |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `meta: ignore the rendered slide previews` | — |
 C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
 ### Completeness note
