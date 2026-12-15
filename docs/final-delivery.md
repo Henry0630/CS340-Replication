@@ -34,12 +34,15 @@ CI: `.github/workflows/env.yml` (environment + legacy toolchain), `report.yml` (
 
 ## Verdicts
 
-| Claim | Verdict |
-|---|---|
-| C1 taxonomy / message passing dominates blocking bugs | supported, with four cells explained by two data facts |
-| C2 released dataset is representative | partially — 83 blocking patches shipped vs 85 published |
-| C3 non-blocking bugs dominated by shared memory | supported (Tables 9 and 10 reproduce cell-by-cell) |
-| C4 built-in detectors miss most bugs | supported in the paper, **inconclusive for us** — five configurations; the same model reports the deadlock under Go 1.12 Windows/CGO-off and stays silent under Go 1.12 Linux/CGO-on, so the verdict tracks the environment, not the toolchain |
+| Claim | Paper table | Verdict |
+|---|---|---|
+| 1. Taxonomy and pervasiveness | Tables 5, 6 | supported - every cell matches under the paper's own assignment convention; the four differing cells are predicted exactly by two documented properties of the released workbook |
+| 2. Non-traditional causes and their fixes | Tables 9, 7, 10 | supported for the counts, not extended - 94 of 169 records (55.6 %) carry a non-traditional label and Tables 9 and 10 reproduce in every cell; we do not assert fix quality, because nothing in our data measures it |
+| 3. Built-in detector coverage | Tables 8, 12 | supported in the paper, **inconclusive for us** - five configurations; the same model reports the deadlock under Go 1.12 Windows/CGO-off and stays silent under Go 1.12 Linux/CGO-on, so the verdict tracks the environment, not the toolchain |
+
+The report tests these three claims. The week-1 review by C addressed four
+provisional claims numbered C1--C4; the claims file records the mapping from
+those to the three used here.
 
 Extension (Go 1.21 vs 1.22 loop-variable semantics): **measured** — the same
 workload on one toolchain, differing only in the module's `go` directive,
@@ -51,7 +54,7 @@ captures the loop variable under `go 1.21` in 3/3 trials and does not under
 
 1. L2 scale: one complete application plus three extracted models cannot estimate the paper's coverage (Table 8: 2/21; Table 12: 10/20 remain the paper's numbers).
 2. The Windows-versus-Linux detector difference changes OS and `CGO_ENABLED` at once, so it is not attributed to a single factor.
-3. Two BoltDB blocking bugs are absent from the released dataset and could not be bound to commits.
+3. Two BoltDB blocking rows in the released workbook carry an issue ID in place of a commit hash, so they fall outside our commit-backed inventory. They are present in the artefact, not missing from it, and they are exactly the two bugs the paper's deadlock detector reports.
 
 ## Team
 
