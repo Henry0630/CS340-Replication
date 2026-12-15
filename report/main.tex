@@ -38,26 +38,27 @@ A Replication}
 \thispagestyle{empty}
 
 \begin{abstract}
-This report is our replication of Tu \etal{}\cite{go-study}, the first
-empirical study of concurrency bugs in real Go programs. We recompute the
-paper's statistics from the released dataset, re-run some of the bugs
-against Go's built-in detectors, and add one experiment that asks whether
-Go~1.22's per-iteration loop-variable semantics removes the bug class the
-paper attributes to closures over shared loop variables.
+This report replicates Tu \etal{}\cite{go-study}, the first empirical
+study of concurrency bugs in real Go programs. We recompute the paper's
+statistics from the released dataset, re-run a subset of the bugs against
+Go's own detectors, and add one experiment: does the per-iteration
+loop-variable semantics of Go~1.22 remove the bug class that the paper
+attributes to closures over shared loop variables?
 
-Our level-1 results reproduce the paper's taxonomy. The 169 commit-backed
-bug records in the released workbook give 83 blocking and 86 non-blocking
-bugs, and 105 shared-memory and 65 message-passing labels. Every difference
-from the published tables comes from one of two documented causes: two rows
-that carry an issue ID instead of a commit hash, and one record that carries
-two cause labels where the paper assigns one. Under the paper's own
-assignment convention our recomputation matches Tables~5, 6 and~7 cell by
-cell, and Tables~9 and~10 match without qualification. At level 2 we
-measure three extracted models and one complete upstream application, and the
-report says how far that measurement reaches. The extension changes the
-module's language version and nothing else: under \texttt{go 1.21}
-semantics the loop-capture symptom appears in 3 of 3 trials, and under
-\texttt{go 1.22} semantics it is absent in 3 of 3.
+Our level-1 results reproduce the taxonomy of the paper. The released
+workbook holds 169 commit-backed bug records, which split into 83
+blocking and 86 non-blocking bugs and carry 105 shared-memory and 65
+message-passing labels. Every difference from the published tables has
+one of two documented causes: two rows record an issue ID where a commit
+hash should be, and one record carries two cause labels where the paper
+assigns one. Under the assignment convention used by the paper, our
+recomputation matches Tables~5, 6 and~7 cell by cell, and Tables~9 and
+~10 match without qualification. At level 2 we measure three extracted
+models and one complete upstream application, and we report how far that
+measurement reaches. The extension changes the language version selected
+by the module and nothing else: under \texttt{go 1.21} semantics the
+loop-capture symptom appears in 3 of 3 trials, and under \texttt{go 1.22}
+semantics it is absent in 3 of 3.
 
 \end{abstract}
 
@@ -65,109 +66,120 @@ semantics the loop-capture symptom appears in 3 of 3 trials, and under
 
 \subsection{Problem}
 
-Go was built for concurrent programming from the start. Goroutines, channels
-and a small, uniform set of synchronisation primitives replaced the mix of
-threads, mutexes and condition variables that server-side C and C++ had
-accumulated. The design rests on a bet that message passing is safer than
-shared-memory synchronisation, and the language gives a programmer no way to
-reach into another goroutine's memory without a channel or an explicit lock.
-Much production Go code depends on that bet, among it Docker, Kubernetes,
-etcd, CockroachDB, gRPC and BoltDB. The bet is a hypothesis about how bugs
-arise rather than a guarantee about how they are prevented, however, and Go's
-own idioms bring failure modes that neither the C/C++ nor the Erlang/Java
-literature covers.
+Go was designed for concurrent programming from the start. Goroutines,
+channels and a small, uniform set of synchronisation primitives took the
+place of the threads, mutexes and condition variables that server-side C
+and C++ had collected over the years. The design rests on one bet:
+message passing is safer than shared-memory synchronisation, and the
+language gives a programmer no way to reach into another goroutine's
+memory without a channel or an explicit lock. Much production Go depends
+on that bet, among it Docker, Kubernetes, etcd, CockroachDB, gRPC and
+BoltDB. The bet is a hypothesis about how bugs arise, not a guarantee
+about how they are prevented, and Go's own idioms bring failure modes
+that neither the C/C++ nor the Erlang/Java literature covers.
 
-\cite{go-study} was the first empirical test of that hypothesis. The authors
-collected 171 concurrency bugs from six production Go programs and labelled
-each one along two independent axes, cause (shared-memory access versus
-message passing) and behaviour (blocking versus non-blocking). They found
-that more than half of the bugs come from problems specific to Go rather than
-from traditional shared-memory races. The question we replicate is therefore
-narrow: how much of that picture survives an independent re-derivation, and
-does the language's own recent semantic change close the largest of the bug
+\cite{go-study} was the first empirical test of that hypothesis. Its
+authors collected 171 concurrency bugs from six production Go programs
+and labelled every one of them along two independent axes: cause
+(shared-memory access against message passing) and behaviour (blocking
+against non-blocking). They found that more than half of the bugs come
+from problems specific to Go rather than from traditional shared-memory
+races. The question behind this replication is therefore narrow. How
+much of that picture survives an independent re-derivation, and does the
+language's own recent semantic change close the largest of the bug
 classes it identifies?
 
 \subsection{Claims}
 
-We test three claims, each tied to the paper table that motivates it. The
-contract between the numbers and the prose is \texttt{docs/claims.md}: a
-number appears in this report only if it appears there first.
+We test three claims, and each one names the table of the paper that
+motivates it. The contract between the numbers and the prose is
+\texttt{docs/claims.md}: a number appears in this report only if it
+appears there first.
 
 \paragraph{Claim 1 (pervasiveness and taxonomy; paper Table~5 and
-Table~6).} Go concurrency bugs are pervasive in production Go code and
-require a two-dimensional taxonomy: 171 bugs across six production programs,
-split 85 blocking / 86 non-blocking by behaviour and 105 shared-memory /
-66 message-passing by cause. Our commit-backed scope covers 169 of those 171
-records; the two excluded rows and every difference from the published tables
-are accounted for in \S\ref{sec:discrepancies}.
+Table~6).} Go concurrency bugs are pervasive in production Go code, and
+they need a two-dimensional taxonomy to be described: 171 bugs spread
+over six production programs, divided into 85 blocking and 86
+non-blocking by behaviour and into 105 shared-memory and 66
+message-passing by cause. Our commit-backed scope covers 169 of those
+171 records. The two excluded rows and every difference from the
+published tables are accounted for in \S\ref{sec:discrepancies}.
 \emph{Verdict: supported; the taxonomy reproduces.}
 
 \paragraph{Claim 2 (non-traditional causes and their fixes; paper Table~9,
-Table~7 and Table~10).} Most of these bugs are not classic shared-memory
-races but Go-specific idioms, mainly misuse of Go libraries and of goroutine
-and channel patterns, so message passing is not automatically safer. Fix
-strategies also vary with the cause of a bug: the cause usually determines
-which synchronisation primitive the fix adjusts.
-\emph{Verdict: supported for the counts, not extended.} The non-traditional
-majority and the cause-to-fix correlation both reproduce, but the fix-strategy
-tables do not show that upstream fixes are shallow or that they introduce new
-bugs, and we do not claim that they do.
+Table~7 and Table~10).} Most of these bugs are not the classic
+shared-memory race. They are Go-specific idioms, mainly the misuse of
+Go libraries and of goroutine and channel patterns, which is why message
+passing is not automatically the safer choice. Fix strategies vary with
+the cause of a bug as well: the cause usually decides which
+synchronisation primitive a fix has to adjust.
+\emph{Verdict: supported for the counts, not extended.} The
+non-traditional majority and the cause-to-fix correlation both
+reproduce, but the fix-strategy tables do not show that upstream fixes
+are shallow or that they introduce new bugs, and we do not claim that
+they do.
 
-\paragraph{Claim 3 (detection gap; paper Table~8 and Table~12).} Go's two
-built-in concurrency detectors catch only a minority of the bugs they are
-aimed at: the paper reports the deadlock detector firing on 2 of 21
-reproduced blocking bugs, and the race detector on 10 of 20 reproduced
-non-blocking bugs run 100 times each, which is half of that sample.
+\paragraph{Claim 3 (detection gap; paper Table~8 and Table~12).} Go's
+two built-in concurrency detectors reach only a minority of the bugs
+they are meant to catch. The paper reports that the deadlock detector
+fires on 2 of 21 reproduced blocking bugs, and that the race detector
+fires on 10 of 20 reproduced non-blocking bugs run 100 times each, which
+is half of that sample.
 \emph{Verdict: supported in the paper, inconclusive for us.} Our own
-measurement covers three extracted models of blocking bugs and one complete
-upstream application; one model produced a runtime deadlock report, and the
-application reproduced its symptom without one. The sample is too small to
-estimate the coverage in Table~8; see \S\ref{sec:results}.
+measurement covers three extracted models of blocking bugs and one
+complete upstream application. One model produced a runtime deadlock
+report, and the application reproduced its symptom without one. The
+sample is too small to estimate the coverage reported in Table~8; see
+\S\ref{sec:results}.
 
 \subsection{Scope}
 
-Our reproduction has two layers, mirroring the structure of the paper.
+Our reproduction works in two layers, and the layers mirror the structure
+of the paper.
 
 \paragraph{L1 --- re-derive the statistics.} The environment and the
-procedure are in \S\ref{sec:setup}. We parse the released dataset at a pinned
-upstream commit, recompute the tables from the paper's definitions, and
-compare our numbers with the published ones: the behaviour and cause taxonomy
-with the per-application breakdown (Tables~5, 6, 7), and the root-cause and
-fix-strategy statistics for non-blocking bugs (Tables~9, 10). None of the
-paper's rendered tables is copied; the counting logic is written from the
-definitions in the text and applied to the released workbook.
+procedure are in \S\ref{sec:setup}. We parse the released dataset at a
+pinned upstream commit, recompute the tables from the definitions given
+in the paper, and compare the result with the published values: the
+behaviour and cause taxonomy together with its per-application breakdown
+(Tables~5, 6, 7), and the root-cause and fix-strategy statistics for the
+non-blocking bugs (Tables~9, 10). No rendered table of the paper is
+copied. The counting logic is written from the definitions in the text
+and applied to the released workbook.
 
-\paragraph{L2 --- re-run the bugs.} We rebuild bugs at their buggy commits,
-trigger each one, and record what the built-in deadlock and race detectors
-report. This covers the paper's bug reproduction and detector evaluation
-(Tables~8 and~12, sections~5.3 and~6.3). Four configurations were run: three
-extracted models inside the Go~1.22.4 image, and one complete upstream
-application (\texttt{grpc-go\#793}) built from its 2016 tree with the
-pinned Go~1.12.17 legacy toolchain on Linux. At that scale the coverage
+\paragraph{L2 --- re-run the bugs.} We rebuild the bugs at their buggy
+commits, trigger each one, and record what the built-in deadlock and
+race detectors report. This covers the bug reproduction and the detector
+evaluation of the paper (Tables~8 and~12, sections~5.3 and~6.3). Four
+configurations were run: three extracted models inside the Go~1.22.4
+image, and one complete upstream application
+(\texttt{grpc-go\#793}) built from its 2016 tree with the pinned
+Go~1.12.17 legacy toolchain on Linux. At that scale the coverage
 figures of the paper (2 of 21 blocking, 10 of 20 non-blocking) cannot be
-estimated, and the report states the level-2 gap rather than filling it with
-estimates.
+estimated, so the report states the level-2 gap instead of filling it
+with estimates.
 
 \paragraph{Extension.} The design and the measurement are in
-\S\ref{sec:extension}. We change exactly one factor, the language version
-selected for the module: the same workload, byte-identical, runs on one
-Go~1.22.4 toolchain under a \texttt{go 1.21} and a \texttt{go 1.22} directive.
-That tests whether the per-iteration loop-variable semantics of Go~1.22
-remove the capture pattern the paper blames for eleven non-blocking bugs.
+\S\ref{sec:extension}. We change exactly one factor, the language
+version selected for the module. The same workload, byte-identical,
+runs on one Go~1.22.4 toolchain under a \texttt{go 1.21} and a
+\texttt{go 1.22} directive. That asks whether the per-iteration
+loop-variable semantics of Go~1.22 remove the capture pattern that the
+paper blames for eleven non-blocking bugs.
 
 \section{Reproduction Setup}
 \label{sec:setup}
 
 \subsection{Starting code}
 
-Table~\ref{tab:starting} lists the starting point: the pinned upstream
-artefact, the commit it comes from, and which files we wrote rather than
-modified.
+Table~\ref{tab:starting} lists where the reproduction starts: the pinned
+upstream artefact, the commit it comes from, and the files we wrote
+instead of modifying.
 
 
 \begin{table}[htbp]
 \centering
-\caption{Starting point of the reproduction.}
+\caption{Starting point: artefact, commit and the files we wrote.}
 \label{tab:starting}
 \begin{tabular}{@{}p{0.24\textwidth}p{0.70\textwidth}@{}}
 \toprule
@@ -184,57 +196,61 @@ Files written by us & \texttt{scripts/}, \texttt{docs/}, \texttt{results/tables/
 \end{tabular}
 \end{table}
 
-The dataset is fetched by script, never by hand. \texttt{make setup} runs
-\nolinkurl{scripts/fetch_dataset.py}, which downloads the pinned commit,
-verifies the checksum, and refuses to replace an existing file whose hash does
-not match; \texttt{make check} verifies without downloading. Every number in
-this report therefore comes from a pinned input that a clean checkout can
-obtain again with one command.
+The dataset is always fetched by script and never by hand.
+\texttt{make setup} runs \nolinkurl{scripts/fetch_dataset.py}, which
+downloads the pinned commit, verifies the checksum and refuses to
+replace an existing file whose hash does not match;
+\texttt{make check} performs the same verification without downloading
+anything. Every number in this report therefore comes from a pinned
+input that a clean checkout can obtain again with one command.
 
 \subsection{Dataset}
 
-All level-1 numbers come from that one artefact. The workbook holds 171 bug
-entries, of which 169 carry a 40-character commit hash and a matching
-released patch; the two exceptions are excluded from our inventory and
-explained in \S\ref{sec:discrepancies}.
+All level-1 numbers come from that single artefact. The workbook holds
+171 bug entries. Of these, 169 carry a 40-character commit hash and a
+matching released patch, and the two exceptions are excluded from our
+inventory and explained in \S\ref{sec:discrepancies}.
 
-The parser is written from scratch with the Python standard library alone,
-so the counts do not depend on how some spreadsheet library interprets a
-worksheet. Column positions are declared explicitly rather than inferred,
-because the two worksheets have different layouts, and the header cells are
-checked before any cell is read, so a layout change fails loudly instead of
-shifting a column silently.
+The parser is written from scratch on the Python standard library alone,
+so the counts cannot depend on how a spreadsheet library chooses to
+read a worksheet. Column positions are declared rather than inferred,
+because the two worksheets are laid out differently, and the header
+cells are checked before any cell is read. A layout change therefore
+fails loudly instead of silently shifting a column.
 
-The parser is exposed through the repository's \texttt{make} targets:
+The parser is reachable through the repository's \texttt{make} targets:
 
 \begin{center}
 \texttt{make setup}\quad \texttt{make check}\quad \texttt{make tables}
 \end{center}
 
-and its behaviour is covered by a regression test suite that exercises
-corrupt and missing workbooks, blank flags, overlapping labels, sparse and
-inline strings, and stable byte-for-byte CSV output.
+and a regression test suite covers its behaviour. The suite feeds it
+corrupt and missing workbooks, blank flags, overlapping labels, sparse
+and inline strings, and checks that the CSV output stays byte-for-byte
+stable.
 
 \subsection{Host and toolchain}
 
-Table~\ref{tab:environment} records the environment in which the
-numbers were produced.
+Table~\ref{tab:environment} records the environment that produced the
+numbers.
 
-Level-1 statistics depend only on the Python standard library and are
-therefore identical on every member's machine; \texttt{make tables} finishes
-in under two seconds. The level-2 experiments are a different matter: hang
-detection, timeout behaviour, signal delivery and the race detector all
-depend on the operating system, so they have to run on Linux.
+The level-1 statistics depend on the Python standard library alone and
+are therefore identical on every member's machine; \texttt{make tables}
+finishes in under two seconds. The level-2 experiments are a different
+matter. Hang detection, timeout behaviour, signal delivery and the race
+detector all depend on the operating system, so they have to run on
+Linux.
 
 \begin{table}[htbp]
 \centering
-\caption{Execution environment. The level-2 rows are \emph{measured}: the
-images were built and their toolchain recorded by \texttt{docker/verify.sh}
-in CI on 2026-11-14; the raw block is committed under \texttt{results/ci/},
-and the full record is \texttt{docs/environment.md}. No level-2
-\emph{detector coverage} number appears in this report: five configurations
-cannot estimate a coverage measured over 21 blocking bugs in complete
-applications, and we say so rather than quote the paper's figures as ours.}
+\caption{Execution environment. The level-2 rows are \emph{measured}: CI built
+the images on 2026-11-14 and \texttt{docker/verify.sh} recorded their
+toolchain, the raw block is committed under \texttt{results/ci/}, and
+the full record is \texttt{docs/environment.md}. No level-2
+\emph{detector coverage} number appears in this report. Five
+configurations cannot estimate a coverage that the paper measured over
+21 blocking bugs in complete applications, and we say so rather than
+pass the paper's figures off as our own.}
 \label{tab:environment}
 \begin{tabular}{@{}p{0.26\textwidth}p{0.68\textwidth}@{}}
 \toprule
@@ -264,61 +280,62 @@ Runs per bug & $\geq 3$ for statistics; 100 for the race-detector experiment \\
 \end{tabular}
 \end{table}
 
-Both images are pinned by digest rather than by tag, so an upstream retag
-cannot silently change what we ran. The extension does not rely on the second
-image: it runs one toolchain, Go~1.22.4, and changes only the module's
-\texttt{go} directive, which selects the loop-variable semantics
-(\S\ref{sec:extension}).
+Both images are pinned by digest rather than by tag, so an upstream
+retag cannot silently change what we ran. The extension does not use the
+second image. It runs one toolchain, Go~1.22.4, and changes only the
+\texttt{go} directive of the module, which is what selects the
+loop-variable semantics (\S\ref{sec:extension}).
 
 \subsection{Workloads}
 
 The level-1 workload is the released dataset itself: 169 bug records,
-fetched by the script above and counted by a deterministic parser. The input
-is pinned and the parser is deterministic, so the workload does not change
-between runs, which is why the level-1 statistics have a standard deviation
-of zero (\S\ref{sec:results}).
+fetched by the script above and counted by a deterministic parser. The
+input is pinned and the parser is deterministic, so the workload is the
+same on every run. That is why the level-1 statistics have a standard
+deviation of zero (\S\ref{sec:results}).
 
-The level-2 workload is a selected set of bugs, and the selection rule is
-recorded. From the inventory we take the rows with \texttt{behavior=blocking},
-\texttt{reproduced\_flag=1} and \texttt{patch\_size\_lines<=10}, which
-gives 14 entries; ten of them, spanning three repositories (Docker 2, etcd 4,
-gRPC 4), are shortlisted for short and explicit trigger paths. For each
-shortlisted bug we record the repository, the fixing commit and its first
-parent (the pre-fix revision), the inventory row it came from, the trigger,
-the oracle, and the known limits. The pre-fix source of all ten has been read
-at the recorded revision.
+The level-2 workload is a selected set of bugs, and the rule of
+selection is recorded. From the inventory we take the rows with
+\texttt{behavior=blocking}, \texttt{reproduced\_flag=1} and
+\texttt{patch\_size\_lines<=10}, which gives 14 entries. Ten of them,
+spread over three repositories (Docker 2, etcd 4, gRPC 4), are
+shortlisted for short and explicit trigger paths. For every shortlisted
+bug we record the repository, the fixing commit and its first parent
+(the pre-fix revision), the inventory row it came from, the trigger, the
+oracle, and the known limits. We have read the pre-fix source of all
+ten at the recorded revision.
 
-The revisions are verified; the runtime reproductions are not. Each trigger
-design is a hypothesis until a run confirms it.
+The revisions are verified; the runtime reproductions are not. Every
+trigger design stays a hypothesis until a run confirms it.
 
 \subsection{Protocol}
 
 Each reproduced bug is rebuilt at its pre-fix revision. Every candidate
-carries a provenance record with the repository, the full pre-fix and fixing
-hashes, the inventory row, the trigger, the oracle that decides whether the
-symptom occurred, and the known limits of the reproduction. The upstream
-checkout is not committed, and neither are binaries or raw logs; we track the
-specification, the harness and a summary.
+carries a provenance record: the repository, the full pre-fix and fixing
+hashes, the inventory row, the trigger, the oracle that decides whether
+the symptom occurred, and the known limits of the reproduction. The
+upstream checkout is not committed, and neither are binaries or raw
+logs. What we track is the specification, the harness and a summary.
 
-We accept a reproduction only after it has produced a build log and three
-runs with a recorded detector outcome, and the Go version, the image digest,
-\texttt{GOMAXPROCS}, \texttt{CGO\_ENABLED} and the run count travel with
-the number. A run log without those labels is not treated as a result.
+We accept a reproduction only after it has produced a build log and
+three runs with a recorded detector outcome. The Go version, the image
+digest, \texttt{GOMAXPROCS}, \texttt{CGO\_ENABLED} and the run count
+travel with the number. A run log without those labels is not a result.
 
 \section{Results}
 \label{sec:results}
 \subsection{Which layer each number belongs to}
 
-The numbers in this report rest on three kinds of evidence, and they are not
-equally strong. Table~\ref{tab:layers} gives, for each layer, what was
-actually run and whether the result can be compared with the paper directly.
-Every level-2 number below carries its layer.
+The numbers in this report rest on three kinds of evidence, and the
+three are not equally strong. Table~\ref{tab:layers} gives, for each
+layer, what was actually run and whether the result can be compared with
+the paper directly. Every level-2 number below carries its layer.
 
 \begin{table}[htbp]
 \centering
 \caption{Evidence by layer. The first, third and fourth rows can be compared
-with the paper directly; the second row is a working harness, not a
-measurement of the paper's setting.}
+with the paper directly. The second row is a working harness rather than
+a measurement of the paper's setting.}
 \label{tab:layers}
 \begin{tabular}{@{}p{0.19\textwidth}p{0.45\textwidth}p{0.24\textwidth}@{}}
 \toprule
@@ -353,17 +370,17 @@ Yes, at the scale of an extracted workload \\
 
 \subsection{Level 1: the taxonomy reproduces}
 
-Table~\ref{tab:t5} compares our recomputed taxonomy against the paper's
-published Table~5, and Figure~\ref{fig:taxonomy} shows the same comparison
-graphically. The paper's columns are the behaviour split and the cause split;
-ours are computed from the pinned workbook.
+Table~\ref{tab:t5} sets our recomputed taxonomy beside the published
+Table~5 of the paper, and Figure~\ref{fig:taxonomy} shows the same
+comparison as a chart. The paper's columns are the behaviour split and
+the cause split; ours are computed from the pinned workbook.
 
 \begin{table}[htbp]
 \centering
-\caption{Behaviour and cause taxonomy, per application. The published
-Table~5 is shown beside our recomputation over the 169 commit-backed
-records. Differences are confined to BoltDB and Kubernetes and are explained
-in \S\ref{sec:discrepancies}.}
+\caption{Behaviour and cause taxonomy, per application. The published Table~5
+appears beside our recomputation over the 169 commit-backed records.
+The differences stay inside BoltDB and Kubernetes, and
+\S\ref{sec:discrepancies} explains them.}
 \label{tab:t5}
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
@@ -387,26 +404,27 @@ Total       & \textbf{85} & \textbf{83} & 86 & 86 & 105 & 105 & \textbf{66} & \t
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_taxonomy.png}
-\caption{Behaviour and cause counts per application, paper against ours.
-The only visible differences are in BoltDB (three rows excluded from our
-scope) and in Kubernetes' shared-memory column (one record the paper assigns
-to a single cause and we count twice).}
+\caption{Behaviour and cause counts per application, paper against ours. The
+only differences that show are in BoltDB (three rows excluded from our
+scope) and in the shared-memory column of Kubernetes (one record that
+the paper assigns to a single cause and we count twice).}
 \label{fig:taxonomy}
 \end{figure}
 
-The shared-memory total stays at 105 although two individual rows differ,
-because the two changes run in opposite directions and cancel; a comparison
-of totals alone would have hidden both. The four cells that do differ are
-exactly the cells predicted by the two causes in \S\ref{sec:discrepancies},
-which says more than agreement in the aggregate.
+The shared-memory total stays at 105 even though two individual rows
+differ, because the two changes run in opposite directions and cancel
+each other out. A comparison of totals alone would have hidden both.
+The four cells that do differ are exactly the cells predicted by the
+two causes in \S\ref{sec:discrepancies}, which says more than agreement
+in the aggregate.
 
-Table~\ref{tab:t6} gives the causes of blocking bugs, our recomputation of
-paper Table~6, and Figure~\ref{fig:causes} compares the two, both per
-application and per cause category.
+Table~\ref{tab:t6} gives the causes of the blocking bugs, our
+recomputation of Table~6 of the paper, and Figure~\ref{fig:causes}
+compares the two, per application and per cause category.
 
 \begin{table}[htbp]
 \centering
-\caption{Causes of blocking bugs, per application, beside the published
+\caption{Causes of the blocking bugs, per application, beside the published
 Table~6.}
 \label{tab:t6}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -431,42 +449,43 @@ Total       & \textbf{27} & 5 & \textbf{4} & 29 & \textbf{15} & 4 & \textbf{85} 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_blocking_causes.png}
-\caption{Causes of blocking bugs, paper against ours. The left panel
-groups by application, the right by cause category. The three
-differing cells are visible directly in the right panel: Mutex 28 against
-27, Wait 3 against 4, and Chan-with-library 16 against 15.}
+\caption{Causes of the blocking bugs, paper against ours. The left panel groups
+by application and the right by cause category. The three differing
+cells show up directly in the right panel: Mutex 28 against 27, Wait 3
+against 4, and Chan-with-library 16 against 15.}
 \label{fig:causes}
 \end{figure}
 
-Our \texttt{Wait} column is one higher and the \texttt{Chan w/} column one
-lower than the paper's, for the reason given in \S\ref{sec:discrepancies}: one
-record carries both a \texttt{Wait} and a \texttt{Chan w/} cause, and the
-paper assigns it only one of them. The cause columns also total 84
-assignments over 83 blocking bugs, because the totals count category
-assignments and are not deduplicated bug counts.
+Our \texttt{Wait} column is one higher and the \texttt{Chan w/} column
+one lower than the paper's, for the reason given in
+\S\ref{sec:discrepancies}: one record carries both a \texttt{Wait} and a
+\texttt{Chan w/} cause, and the paper assigns it only one of them. The
+cause columns also total 84 assignments over 83 blocking bugs, because
+the totals count category assignments and are not deduplicated bug
+counts.
 
-On the non-blocking half we reproduce Table~9 (root causes) in all 42 cells
-and Table~10 (fix strategies) in all 35 cells, total rows included. This part
-of the dataset carries no overlapping labels and reproduces without
-qualification. Figure~\ref{fig:fixes} shows the distribution of fix
-strategies for blocking bugs, grouped by cause.
+On the non-blocking half we reproduce Table~9 (root causes) in all 42
+cells and Table~10 (fix strategies) in all 35 cells, total rows
+included. This part of the dataset carries no overlapping labels and
+reproduces without qualification. Figure~\ref{fig:fixes} shows the
+distribution of fix strategies for the blocking bugs, grouped by cause.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_fix_strategies.png}
-\caption{Fix strategies for blocking bugs, grouped by cause. Each bar is
-split by the strategy the paper's Table~7 records, so a cause whose fixes
-cluster on one strategy is visible directly.}
+\caption{Fix strategies for the blocking bugs, grouped by cause. Each bar is
+split by the strategy that the paper's Table~7 records, so a cause
+whose fixes cluster on one strategy is visible directly.}
 \label{fig:fixes}
 \end{figure}
 
 \subsection{Statistics and reproducibility}
 
-The level-1 experiment has no stochastic component: the input is pinned by
-commit and SHA-256, and the parser is deterministic. We still ran it three
-times, and the six output CSVs are byte-identical across the three runs. The
-mean and standard deviation of every level-1 number in this report are
-therefore
+The level-1 experiment has no stochastic component: the input is pinned
+by commit and SHA-256, and the parser is deterministic. We ran it three
+times anyway, and the six output CSVs are byte-identical across the
+three runs. The mean and standard deviation of every level-1 number in
+this report are therefore
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -482,44 +501,46 @@ Non-traditional labels (ours) & $94.00 \pm 0.00$ \\
 \end{tabular}
 \end{center}
 
-Zero standard deviation is the expected outcome here, not a missing
-statistic: it says that the level-1 pipeline is reproducible, not that no
-experiment was run. The same three-run protocol and mean $\pm$ s.d. format
-apply to the level-2 detector measurements, which are genuinely stochastic;
-those are reported per trial in \S\ref{sec:results}, and their verdicts do
-not vary across the three trials of a configuration.
+Every row in that table reads zero, which is the expected outcome here
+rather than a missing statistic: it says that the level-1 pipeline is
+reproducible, not that no experiment was run. The same three-run
+protocol and the same mean $\pm$ s.d. format apply to the level-2
+detector measurements, which are genuinely stochastic. Those are
+reported per trial in \S\ref{sec:results}, and their verdicts do not
+vary across the three trials of a configuration.
 
-Every number in this section is traceable to a file in the repository: the
-five tables are \texttt{results/tables/table5.csv},
+Every number in this section is traceable to a file in the repository.
+The five tables are \texttt{results/tables/table5.csv},
 \texttt{table6.csv}, \texttt{table7.csv}, \texttt{table9.csv} and
-\texttt{table10.csv}, and the 169-row record-level inventory behind them is
-\texttt{results/tables/bug\_inventory.csv}. The figures are regenerated
-from those same files by \texttt{scripts/make\_figures.py}.
+\texttt{table10.csv}, and the 169-row record-level inventory behind them
+is \texttt{results/tables/bug\_inventory.csv}. The figures are
+regenerated from those same files by \texttt{scripts/make\_figures.py}.
 
 \subsection{Level 1: non-traditional causes}
 
-The paper's central qualitative finding is that more than half of the bugs
-are not traditional shared-memory races but problems specific to Go. The
-non-traditional label is a \emph{separate} classification from the
-shared-memory / message-passing cause axis of Table~\ref{tab:t5}, and the
-two must not be substituted for one another: the share of bugs caused by
-shared-memory access is not the share of bugs that are non-traditional.
+The central qualitative finding of the paper is that more than half of
+the bugs are not traditional shared-memory races but problems specific
+to Go. The non-traditional label is a \emph{separate} classification
+from the shared-memory / message-passing cause axis of
+Table~\ref{tab:t5}, and the two must not be substituted for one
+another. The share of bugs caused by shared-memory access is not the
+share of bugs that are non-traditional.
 
-The workbook's own non-traditional label (column~L for blocking rows,
-column~H for non-blocking rows) covers 54 of our 83 blocking records and 40
-of the 86 non-blocking ones, so 94 of 169, or 55.6\,\%, carry it
-(Figure~\ref{fig:nontrad}). That supports a majority claim within this
-dataset. It gives no failure probability for Go constructs, and it is a
-supplementary count from the workbook rather than a column of the five
-published tables, so the source coordinates travel with the number wherever
-it is used.
+The workbook carries its own non-traditional label (column L for the
+blocking rows, column H for the non-blocking ones). It covers 54 of our
+83 blocking records and 40 of the 86 non-blocking ones, so 94 of 169
+records, or 55.6\,\%, carry it (Figure~\ref{fig:nontrad}). Within this
+dataset that supports a majority claim. It gives no failure probability
+for Go constructs, and it is a supplementary count taken from the
+workbook rather than a column of the five published tables, so the
+source coordinates travel with the number wherever it is used.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_nontraditional.png}
-\caption{Non-traditional label share by behaviour. 94 of the 169
-commit-backed records carry a non-traditional label: 54 of 83 blocking rows
-and 40 of 86 non-blocking rows.}
+\caption{Non-traditional label share by behaviour. Of the 169 commit-backed
+records, 94 carry a non-traditional label: 54 of the 83 blocking rows
+and 40 of the 86 non-blocking rows.}
 \label{fig:nontrad}
 \end{figure}
 
@@ -527,17 +548,18 @@ and 40 of 86 non-blocking rows.}
 
 The paper reports that Go's built-in deadlock detector fires on 2 of 21
 reproduced blocking bugs (Table~8), and the race detector on 10 of 20
-reproduced non-blocking bugs run 100 times each (Table~12). The race detector
-therefore detects half of that sample, and it is not accurate to say that it
-misses more than half.
+reproduced non-blocking bugs run 100 times each (Table~12). The race
+detector therefore detects half of that sample. It would be wrong to
+say that it misses more than half.
 
-We do have a measurement of our own, on three models and one complete
-application, and its scope matters more than its size. The environment is
-built and measured (Table~\ref{tab:environment}), and the reproducer contract
-and the candidate selection are complete. Three blocking bugs were rebuilt at
-their pre-fix revisions and run in the pinned \texttt{cs340-repro:go1.22}
-image (Go~1.22.4) on the CI runner; the per-trial logs are under
-\texttt{repro/} and the measured environment under \texttt{results/ci/}.
+We do have a measurement of our own, taken on three models and one
+complete application, and the scope of it matters more than its size.
+The environment is built and measured (Table~\ref{tab:environment}), and
+the reproducer contract and the candidate selection are complete.
+Three blocking bugs were rebuilt at their pre-fix revisions and run in
+the pinned \texttt{cs340-repro:go1.22} image (Go~1.22.4) on the CI
+runner. The per-trial logs are under \texttt{repro/} and the measured
+environment under \texttt{results/ci/}.
 
 \begin{center}
 \begin{tabular}{@{}lllll@{}}
@@ -551,56 +573,62 @@ Model & Symptom trials & Fixed controls & Runtime detector report & Buggy status
 \end{tabular}
 \end{center}
 
-Every trial used the same input for the buggy and the fixed variant, and
-every fixed control returned its expected oracle marker, so the runs show the
-symptom present in the buggy variant and absent in the fixed one. The runtime
-detector reported a deadlock for only one of the three models.
+Every trial used the same input for the buggy variant and for the
+fixed one, and every fixed control returned its expected oracle marker.
+The runs therefore show the symptom present in the buggy variant and
+absent in the fixed one. The runtime detector reported a deadlock for
+only one of the three models.
 
-\textbf{What this measures.} These are \emph{extracted model} runs: the
-relevant upstream synchronisation is copied out of the original program and
-the surrounding application dependencies are replaced, which is the only way
-to build these 2016--2018 revisions with Go~1.22, since the pinned upstream
-revisions predate Go modules. In \texttt{grpc-1424} the harness blocks its
-last goroutine so that the missing notification can be observed, and that can
-make the runtime report a global deadlock although the original application
-symptom is a goroutine leak. The three rows above therefore \emph{do not}
-estimate the coverage of Table~8, which is measured over complete
-applications; the paper's 2 of 21 blocking and 10 of 20 race-detector results
-remain the paper's figures, not measurements of this team. What the runs do
-show is that the harness works end to end: the symptom reproduces, the fix
-removes it, and the detector's verdict is recorded, which is the precondition
-for the application-level measurement below.
+\textbf{What this measures.} These are \emph{extracted model} runs. The
+relevant upstream synchronisation is copied out of the original program
+and the surrounding application dependencies are replaced, which is the
+only way to build these 2016--2018 revisions with Go~1.22, because the
+pinned upstream revisions predate Go modules. In \texttt{grpc-1424} the
+harness blocks its last goroutine so that the missing notification can
+be observed, and that can make the runtime report a global deadlock
+although the symptom of the original application is a goroutine leak.
+The three rows above therefore \emph{do not} estimate the coverage of
+Table~8, which is measured over complete applications. The paper's 2 of
+21 blocking and 10 of 20 race-detector results remain the paper's
+figures and are not measurements of this team. What the runs do show is
+that the harness works end to end: the symptom reproduces, the fix
+removes it, and the verdict of the detector is recorded. That is the
+precondition for the application-level measurement below.
 
-The piece that a complete-application run needed, a build path for the
-pre-modules upstream revisions, now exists: the legacy toolchain in
-Table~\ref{tab:environment} builds those trees without patching a line of
-upstream source. With it we rebuilt \texttt{grpc/grpc-go\#793}
-(\texttt{7c6103d142}, fixed control \texttt{5a547ed7}) as a whole application
-under Go~1.12.17 with \texttt{CGO\_ENABLED=1} on Linux, in workflow run
-46227420222. The buggy tree timed out in 3 of 3 trials, with SIGQUIT stacks
-showing \texttt{GracefulStop} blocked on the server mutex, the fixed control
-completed in 3 of 3, and the one detector trial produced no automatic deadlock
-report.
+The piece that a complete-application run needed was a build path for
+the pre-modules upstream revisions, and it now exists. The legacy
+toolchain in Table~\ref{tab:environment} builds those trees without
+patching a single line of upstream source. With it we rebuilt
+\texttt{grpc/grpc-go\#793} (\texttt{7c6103d142}, fixed control
+\texttt{5a547ed7}) as a whole application under Go~1.12.17 with
+\texttt{CGO\_ENABLED=1} on Linux, in workflow run 46227420222. The
+buggy tree timed out in 3 of 3 trials, with SIGQUIT stacks showing
+\texttt{GracefulStop} blocked on the server mutex; the fixed control
+completed in 3 of 3; and the one detector trial produced no automatic
+deadlock report.
 
-The extracted model of the same bug was then measured inside the image that
-runs the complete application (\texttt{cs340-legacy:go1.12}: Go~1.12.17 on
-Linux with CGO enabled), so that the toolchain and the platform stop varying
-together. There the model timed out in 3 of 3 trials and the built-in detector
-reported nothing in 3 of 3 detector trials, while the fixed control completed
-in 3 of 3 (Table~\ref{tab:detector}). The row settles one factor and leaves
-another open: the detector reports under Go~1.12.17 on Windows with CGO
-disabled and stays silent under the same Go version on Linux with CGO enabled,
-so the toolchain is not what changes the verdict. What still differs between
-the two rows is the operating system together with the CGO setting, and we do
-not attribute the difference to either one alone; one of the three candidate
-factors has now been eliminated by a run rather than by argument.
+The extracted model of the same bug was then measured inside the image
+that runs the complete application
+(\texttt{cs340-legacy:go1.12}: Go~1.12.17 on Linux with CGO enabled),
+so that the toolchain and the platform stop varying together. There the
+model timed out in 3 of 3 trials and the built-in detector reported
+nothing in 3 of 3 detector trials, while the fixed control completed in
+3 of 3 (Table~\ref{tab:detector}). That row settles one factor and
+leaves another open. The detector reports under Go~1.12.17 on Windows
+with CGO disabled and stays silent under the same Go version on Linux
+with CGO enabled, so the toolchain is not what changes the verdict.
+What still differs between the two rows is the operating system
+together with the CGO setting, and we attribute the difference to
+neither one alone. One of the three candidate factors has now been
+eliminated by a run rather than by argument.
 
 \begin{table}[htbp]
 \centering
 \caption{The same workload, four environments. The extracted model and the
-complete application are the same bug (\texttt{grpc-go\#793}) at two levels of
-fidelity; the detector's verdict tracks the environment rather than the
-toolchain. Counts are trials with the outcome over trials run.}
+complete application are the same bug (\texttt{grpc-go\#793}) at two
+levels of fidelity, and the verdict of the detector tracks the
+environment rather than the toolchain. The counts give the trials with
+the outcome over the trials run.}
 \label{tab:detector}
 \begin{tabular}{@{}p{0.12\textwidth}p{0.22\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.30\textwidth}@{}}
 \toprule
@@ -614,32 +642,33 @@ application & Go 1.12.17, Linux, CGO on & 3/3 timeout & 0/1 & \nolinkurl{repro/w
 \end{tabular}
 \end{table}
 
-Both evidence archives are under \texttt{repro/grpc-793/app/evidence/}, and
-the protocol with the per-trial verdicts is in
-\texttt{repro/week3-results.md}. Out of reach at this scale are the paper's
-coverage estimate and the 100-run race protocol; both are listed as
-limitations in \S\ref{sec:discrepancies}.
+Both evidence archives are under \texttt{repro/grpc-793/app/evidence/},
+and the protocol with the per-trial verdicts is in
+\texttt{repro/week3-results.md}. Out of reach at this scale are the
+paper's coverage estimate and the 100-run race protocol. Both are
+listed as limitations in \S\ref{sec:discrepancies}.
 
 One discrepancy sits in the upstream annotations themselves. The
-commit-backed inventory marks 19 blocking and 23 non-blocking records as
-reproduced, where the paper reports 21 and 20. Adding the two excluded
-issue-only rows brings the blocking count to 21 and matches the paper, so that
-difference is a scope effect; the 23 non-blocking flags against the paper's 20
-remain unexplained. The flags are upstream annotations, not evidence that this
-team reproduced anything.
+commit-backed inventory marks 19 blocking and 23 non-blocking records
+as reproduced, where the paper reports 21 and 20. Adding the two
+excluded issue-only rows brings the blocking count to 21 and matches the
+paper, so that difference is an effect of the scope. The 23 non-blocking
+flags against the paper's 20 remain unexplained. The flags are upstream
+annotations and are not evidence that this team reproduced anything.
 
 \section{Analysis of Discrepancies}
 \label{sec:discrepancies}
 
 \subsection{Claim verdicts}
 
-Table~\ref{tab:verdicts} gives the verdict on each of the three claims with
-the evidence behind it. Every verdict is one of the four the report format
-asks for: supported, partially supported, not supported or inconclusive.
+Table~\ref{tab:verdicts} gives the verdict on each of the three claims
+together with the evidence behind it. Every verdict is one of the four
+the report format asks for: supported, partially supported, not supported
+or inconclusive.
 
 \begin{table}[htbp]
 \centering
-\caption{Verdict on each tested claim, with the evidence behind it.}
+\caption{Verdict on each of the tested claims, with the evidence behind it.}
 \label{tab:verdicts}
 \begin{tabular}{@{}p{0.19\textwidth}p{0.20\textwidth}p{0.53\textwidth}@{}}
 \toprule
@@ -672,47 +701,48 @@ one detector trial. That sample cannot estimate Table~8 coverage. \\
 
 \subsection{The two causes of every difference}
 
-Every difference between our numbers and the paper's has one of two causes,
-and both are properties of the released workbook rather than artefacts of our
-counting.
+Every difference between our numbers and the paper's has one of two
+causes. Both are properties of the released workbook rather than
+artefacts of our counting.
 
-\paragraph{Two issue-only rows carry no commit.} The workbook holds 171 bug
-entries. Two blocking rows have an issue ID where a commit hash should be:
-row 90, \texttt{boltdb\#392} (\texttt{Mutex}, shared memory), and row 92,
-\texttt{boltdb\#240} (\texttt{Chan w/}, message passing). These rows are
-present in the released workbook. They are not missing data and not an
-upstream omission; they are the two entries the artefact does not bind to a
-commit. We can only reproduce a bug we can check out, so our inventory excludes
-them.
+\paragraph{Two issue-only rows carry no commit.} The workbook holds 171
+bug entries. Two blocking rows have an issue ID where a commit hash
+should be: row 90, \texttt{boltdb\#392} (\texttt{Mutex}, shared
+memory), and row 92, \texttt{boltdb\#240} (\texttt{Chan w/}, message
+passing). Both rows are present in the released workbook. They are not
+missing data and not an upstream omission. They are the two entries
+that the artefact does not bind to a commit. A bug can only be
+reproduced if it can be checked out, so our inventory leaves them out.
 
-The exclusion is right for our purpose and is independently corroborated:
-these two issue IDs are exactly the two bugs that the paper's built-in
-deadlock detector reports. The paper did analyse them, only through issue
-identifiers rather than through commits.
+The exclusion is right for our purpose, and it is corroborated
+independently: these two issue IDs are exactly the two bugs that the
+built-in deadlock detector of the paper reports. The paper did analyse
+them, only through issue identifiers rather than through commits.
 
 \paragraph{One record carries two cause labels.} One included record,
 \texttt{kubernetes\#11298}, carries both a shared-memory and a
-message-passing label, and both a \texttt{Wait} and a \texttt{Chan w/} cause,
-in the released workbook. The paper assigns it a single cause, message
-passing. We keep both labels: discarding a label the dataset contains would be
-a silent correction of the source data, and the parser warns about the overlap
-instead of hiding it.
+message-passing label, and both a \texttt{Wait} and a \texttt{Chan w/}
+cause, in the released workbook. The paper gives it a single cause,
+message passing. We keep both labels. Discarding a label that the
+dataset contains would be a silent correction of the source data, and
+the parser warns about the overlap instead of hiding it.
 
-This single record explains the remaining differences: $+1$ shared-memory
-label for Kubernetes, $+1$ \texttt{Wait} cause, and the corresponding $-1$ in
-the \texttt{Chan w/} column of the blocking-cause table and in the
-\texttt{Chan w/} / \texttt{Remove} cell of the fix-strategy table.
+That single record explains the remaining differences: $+1$
+shared-memory label for Kubernetes, $+1$ \texttt{Wait} cause, and the
+corresponding $-1$ in the \texttt{Chan w/} column of the blocking-cause
+table and in the \texttt{Chan w/} / \texttt{Remove} cell of the
+fix-strategy table.
 
 \subsection{Gaps: absolute and relative differences}
 
-Table~\ref{tab:gaps} gives every gap, in absolute counts and relative to the
-paper's value.
+Table~\ref{tab:gaps} gives every gap, as an absolute count and relative
+to the value published in the paper.
 
 \begin{table}[htbp]
 \centering
-\caption{Every gap between the paper's published values and ours, with
-absolute and relative differences. Relative differences are taken against the
-paper's value.}
+\caption{Every gap between the values published in the paper and ours, with
+absolute and relative differences. The relative differences are taken
+against the value of the paper.}
 \label{tab:gaps}
 {\small
 \begin{tabular}{@{}lrrrr@{}}
@@ -755,43 +785,45 @@ Non-blocking flagged reproduced & 20 & 23 & $+3$ & $+15.0\,\%$ \\
 \end{tabular}}
 \end{table}
 
-The two largest relative differences are the BoltDB blocking count and the
-\texttt{Wait} assignments, and both come from the two causes above rather
-than from any counting difference: a row that is included in one scope and not
-the other, and a row that carries two cause labels where the paper assigns
-one. The large percentages on single-digit cells (for example
-\texttt{Wait}/\texttt{Remove}, $+100\,\%$) rest on a base of one or two
-records and should not be read as a substantive change, which is why the
-cell-level account in \texttt{docs/discrepancy\_analysis.md} is given next
-to the percentages.
+The two largest relative differences are the BoltDB blocking count and
+the \texttt{Wait} assignments, and both follow from the two causes above
+rather than from any counting difference: a row that is inside one scope
+and outside the other, and a row that carries two cause labels where
+the paper assigns one. The large percentages on single-digit cells (for
+example \texttt{Wait}/\texttt{Remove}, $+100\,\%$) rest on a base of one
+or two records and should not be read as a substantive change. That is
+why the cell-level account in \texttt{docs/discrepancy\_analysis.md} is
+given next to the percentages.
 
 \subsection{Evidence: controlled checks rather than assertion}
 
-Two checks support this explanation, and both are reproducible from the
-repository.
+Two checks support that explanation, and the repository can reproduce
+both of them.
 
-First, a controlled re-derivation. Under the paper's assignment convention,
-that is with the two issue-only rows included and
-\texttt{kubernetes\#11298} given a single cause, our recomputation reproduces
-paper Table~5 cell by cell for all six applications, paper Table~6 in all six
-cause columns, and paper Table~7 in every cell. The rule is therefore not a
-correction fitted to the paper; it is the only assignment consistent with the
-paper's own tables and with \S5.3. We still report the commit-backed numbers
-as our primary result, because those are the ones backed by a commit we can
-check out and rebuild. The reconciliation is a consistency argument, not a
-licence to present counts we cannot reproduce.
+First, a controlled re-derivation. Under the assignment convention of
+the paper, that is with the two issue-only rows included and
+\texttt{kubernetes\#11298} given a single cause, our recomputation
+reproduces Table~5 of the paper cell by cell for all six applications,
+Table~6 in all six cause columns, and Table~7 in every cell. The rule
+is therefore not a correction fitted to the paper. It is the only
+assignment consistent with the tables of the paper itself and with
+\S5.3. We still report the commit-backed numbers as our primary result,
+because those are the ones backed by a commit we can check out and
+rebuild. The reconciliation is a consistency argument, not a licence to
+present counts that we cannot reproduce.
 
 Second, a determinism check. The level-1 pipeline ran three times and
-produced byte-identical CSVs, so every level-1 number in this report is
-reproducible from the pinned input by a single command.
+produced byte-identical CSVs, so every level-1 number in this report
+can be reproduced from the pinned input with a single command.
 
 \subsection{Setup deviations}
 
-Table~\ref{tab:deviations} lists every deviation from the paper's setup.
+Table~\ref{tab:deviations} lists every deviation from the setup of the
+paper.
 
 \begin{table}[htbp]
 \centering
-\caption{Setup deviations from the paper.}
+\caption{Deviations from the setup of the paper.}
 \label{tab:deviations}
 \begin{tabular}{@{}p{0.16\textwidth}p{0.22\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
 \toprule
@@ -813,7 +845,7 @@ Detector protocol & 1 run per blocking bug, 100 per non-blocking bug & same,
 
 \subsection{Limitations}
 
-What this reproduction cannot demonstrate:
+These are the things this reproduction cannot demonstrate:
 
 \begin{itemize}
 \item It cannot demonstrate the detector gap (Claim 3). The paper's numbers
@@ -840,20 +872,22 @@ an estimate of how many production bugs the language change retires.
 
 \subsection{Claims we deliberately do not make}
 
-Two claims that would have been easy to write are left out, because the work
-does not support them.
+Two claims that would have been easy to write are left out, because
+the work does not support either of them.
 
-First, the paper's fix data does not by itself establish that upstream fixes
-are shallow or incomplete, or that they introduce new bugs. Counting small
-patches or added synchronisation cannot show that developers failed to
-identify a root cause. Our level-1 data supports the narrower claim that fix
-strategies vary with bug causes, and a before/after reproducer control can
-test whether a specific fix removes a specific symptom, but a per-bug control
-cannot prove a general claim about fix quality.
+First, the fix data of the paper does not by itself establish that
+upstream fixes are shallow or incomplete, or that they introduce new
+bugs. Counting small patches or added synchronisation cannot show that
+the developers failed to identify a root cause. Our level-1 data
+supports the narrower claim that fix strategies vary with the causes of
+the bugs. A before/after reproducer control can test whether a specific
+fix removes a specific symptom, but a per-bug control cannot prove a
+general claim about the quality of fixes.
 
-Second, the paper's non-blocking race-detector result is a detection rate of
-exactly half, not a failure rate above half. Turning it round would overstate
-the paper's result in its own favour and against Go's tooling.
+Second, the non-blocking race-detector result of the paper is a
+detection rate of exactly half, not a failure rate above half. Turning
+it round would overstate the result of the paper in its own favour and
+against the tooling of Go.
 
 \section{Extension}
 \label{sec:extension}
@@ -861,59 +895,62 @@ the paper's result in its own favour and against Go's tooling.
 \subsection{Question and motivation}
 
 The paper observes that some non-blocking bugs are caused by anonymous
-functions that capture a loop variable shared across iterations. Go~1.22
-changed the semantics of \texttt{for} loops: each iteration now receives its
-own variables, subject to the language version selected for the module
-\cite{go122,loopvar}.
+functions that capture a loop variable shared across iterations.
+Go~1.22 changed the semantics of \texttt{for} loops: every iteration now
+receives its own variables, subject to the language version selected for
+the module \cite{go122,loopvar}.
 
-The reason to test it is that the bug class in question is a
-language-semantics class. If the semantics changed in the direction the
-paper's diagnosis suggests, the class should shrink; if not, the paper's
-implicit assumption, that the closure over a shared loop variable is the root
-cause, would be only part of the story. Either outcome sharpens the reading of
-the paper's Section~6.1.
+There is a reason to test it: the bug class in question is a class of
+language semantics. If the semantics changed in the direction that the
+diagnosis of the paper suggests, the class should shrink. If they did
+not, the implicit assumption of the paper, that the closure over a
+shared loop variable is the root cause, would be only part of the story.
+Either outcome sharpens the reading of Section~6.1 of the paper.
 
-That change postdates the 2019 paper, so the paper does not claim it, and
-the only result we may report is the one we measured in
+That change postdates the paper of 2019, so the paper does not claim
+it. The only result we may report is the one we measured in
 \S\ref{sec:extension}.
 
 \subsection{Design}
 
-We change exactly one factor, the language version selected for the module,
-and hold everything else fixed: one toolchain, one runner, one source file,
-one workload. Both arms run \texttt{ext/loopcapture/main.go} on Go~1.22.4
-installed on a clean \texttt{ubuntu-22.04} runner, and differ only in the
-module's \texttt{go} directive, \texttt{go 1.21} against \texttt{go 1.22}.
-This is a tighter design than swapping the container tag: compiler, runtime,
-base image and flags are identical, so the directive is the only difference
-that could produce the effect.
+We change exactly one factor, the language version selected for the
+module, and hold everything else fixed: one toolchain, one runner, one
+source file, one workload. Both arms run
+\texttt{ext/loopcapture/main.go} on Go~1.22.4 installed on a clean
+\texttt{ubuntu-22.04} runner, and they differ only in the \texttt{go}
+directive of the module, \texttt{go 1.21} against \texttt{go 1.22}. The
+design is tighter than swapping the container tag: compiler, runtime,
+base image and flags are identical, so the directive is the only
+difference that could produce the effect.
 
-Every trial records two controls, since a directive only means something if
-it takes effect: the directive as the toolchain reports it, read with
-\texttt{go list -m -f '\{\{.GoVersion\}\}'}, and the toolchain version from
-\texttt{go version}. The workload starts eight workers inside a loop and
-releases them through a barrier, and each worker records the iteration value
-it observed. The barrier removes scheduler dependence, so the verdict is
-deterministic rather than a racy outcome, and each arm is run three times.
+Every trial records two controls, because a directive means something
+only if it takes effect: the directive as the toolchain reports it, read
+with \texttt{go list -m -f '\{\{.GoVersion\}\}'}, and the toolchain
+version from \texttt{go version}. The workload starts eight workers
+inside a loop and releases them through a barrier, and each worker
+records the iteration value that it observed. The barrier removes the
+dependence on the scheduler, so the verdict is deterministic rather
+than a racy outcome, and each arm is run three times.
 
 \subsection{Result}
 
-The change removes the pattern in this workload, and the verdict does not
-vary across trials. Under \texttt{go 1.21} all eight workers saw the final
-value of the loop variable, \texttt{8,8,8,8,8,8,8,8}, in 3 of 3 trials, which
-is the captured-variable symptom. Under \texttt{go 1.22} each worker saw its
-own iteration, \texttt{0,1,2,3,4,5,6,7}, in 3 of 3 trials.
-Table~\ref{tab:ext} gives the per-trial rows; the raw table is
+The change removes the pattern in this workload, and the verdict does
+not vary across the trials. Under \texttt{go 1.21} all eight workers
+saw the final value of the loop variable, \texttt{8,8,8,8,8,8,8,8}, in
+3 of 3 trials, which is the captured-variable symptom. Under
+\texttt{go 1.22} each worker saw its own iteration,
+\texttt{0,1,2,3,4,5,6,7}, in 3 of 3 trials. Table~\ref{tab:ext} gives
+the per-trial rows. The raw table is
 \texttt{results/ext/loopcapture-*.md}, produced by
-\texttt{.github/workflows/ext.yml} (run 47645003716) and committed with the
-report.
+\texttt{.github/workflows/ext.yml} (run 47645003716) and committed with
+the report.
 
 \begin{table}[htbp]
 \centering
 \caption{Extension: loop capture under the two language versions. Same
-toolchain, same runner, same source file; only the module's \texttt{go}
-directive differs. Each row is one trial; the value list is what the eight
-workers observed.}
+toolchain, same runner, same source file, and only the \texttt{go}
+directive of the module differs. Each row is one trial, and the value
+list is what the eight workers observed.}
 \label{tab:ext}
 \begin{tabular}{@{}lllll@{}}
 \toprule
@@ -925,141 +962,150 @@ Arm & Module directive & Trials & Distinct values observed & Verdict \\
 \end{tabular}
 \end{table}
 
-Against the paper's claim, the diagnosis holds for this pattern: the
-symptom belongs to the shared loop variable, and the language change removes
-it without touching the program text. The result does not say that the eleven
-real programs in the class are fixed by the language change, because their own
-fixes also touched locks, atomics and channels; the released patch data
-records a lock or atomic patch in several of them, which is why they were
-counted as shared-memory bugs in the first place. The limitations in
-\S\ref{sec:discrepancies} keep that boundary explicit.
+Against the claim of the paper, the diagnosis holds for this pattern.
+The symptom belongs to the shared loop variable, and the language change
+removes it without touching the text of the program. The result does not
+say that the eleven real programs of the class are fixed by the language
+change, because their own fixes also touched locks, atomics and
+channels. The released patch data records a lock or atomic patch in
+several of them, which is why they were counted as shared-memory bugs in
+the first place. The limitations in \S\ref{sec:discrepancies} keep that
+boundary explicit.
 
 \subsection{Scope of the hypothesis}
 
 The hypothesis is deliberately narrow: the new loop-variable semantics
-should remove selected \emph{loop-capture} symptoms. Anonymous-function bugs
-that involve other shared state, a field or a closure over a variable declared
-outside the loop, need not disappear at all, and we will report them as
-surviving if they do. A result in which only the loop-capture subset is fixed
-is a useful result, and stating it precisely says more than claiming the bug
-class is closed. The caveat runs both ways: because the workload is extracted
-rather than the original program, a surviving symptom would not have refuted
-the paper either.
+should remove selected \emph{loop-capture} symptoms. Anonymous-function
+bugs that involve other shared state, a field, or a closure over a
+variable declared outside the loop need not disappear at all, and we
+will report them as surviving if they do. A result in which only the
+loop-capture subset is fixed is a useful result, and stating it precisely
+says more than claiming that the bug class is closed. The caveat runs
+both ways: because the workload is extracted rather than the original
+program, a surviving symptom would not have refuted the paper either.
 
 \section{Conclusion}
 
-\textbf{Overall verdict: partially reproduced.} The paper's level-1
-statistics are reproduced exactly under its own assignment convention, with
-every difference traced to two documented properties of the released dataset.
-The level-2 harness runs end to end on three extracted models and on one
-complete upstream application, while the paper's detector-coverage estimate
-remains unmeasured. The extension is measured, at the scale of one extracted
-workload.
+\textbf{Overall verdict: partially reproduced.} The level-1 statistics
+of the paper are reproduced exactly under the assignment convention of
+the paper itself, and every difference is traced to two documented
+properties of the released dataset. The level-2 harness runs end to end
+on three extracted models and on one complete upstream application,
+while the detector-coverage estimate of the paper remains unmeasured.
+The extension is measured, at the scale of one extracted workload.
 
-The first half succeeds. Over the 169 commit-backed records of the pinned
-dataset we recover 83 blocking and 86 non-blocking bugs and 105
-shared-memory and 65 message-passing labels, we reproduce Tables~9 and~10 in
-every cell, and we account for every remaining difference with two documented
-properties of the released workbook. The 94 of 169 records carrying a
-non-traditional label, 55.6\,\%, support the paper's central qualitative
-finding: Go's own idioms, not classical shared-memory races, are the majority
-cause of Go concurrency bugs, so message passing is not the safer choice it
-is often assumed to be.
+The first half succeeds. Over the 169 commit-backed records of the
+pinned dataset we recover 83 blocking and 86 non-blocking bugs and 105
+shared-memory and 65 message-passing labels, we reproduce Tables~9 and
+~10 in every cell, and we account for every remaining difference with
+two documented properties of the released workbook. The 94 of 169
+records that carry a non-traditional label, 55.6\,\%, support the
+central qualitative finding of the paper: Go's own idioms, not
+classical shared-memory races, are the majority cause of Go concurrency
+bugs, so message passing is not the safer choice it is often assumed to
+be.
 
-The numbers in this report are only as good as their provenance, and the
-most useful step was refusing to report a total without asking which cells
-moved: the shared-memory total agrees with the paper exactly, and that
-agreement conceals two offsetting row-level differences. Some attractive claims
-are also not supported by the evidence we have: a fix-strategy table cannot
-show that upstream fixes are shallow or that they introduce new bugs, and the
-paper's race detector detected half of its sample rather than missing more
-than half.
+The numbers in this report are only as good as their provenance. The
+most useful step was refusing to report a total without asking which
+cells moved: the shared-memory total agrees with the paper exactly, and
+that agreement conceals two offsetting row-level differences. Some
+attractive claims are also not supported by the evidence we have. A
+fix-strategy table cannot show that upstream fixes are shallow or that
+they introduce new bugs, and the race detector of the paper detected
+half of its sample rather than missing more than half.
 
-The second half is under way rather than not yet started. The environment
-is built and measured, the reproducer contract is in place, and three
-extracted models as well as one complete upstream application have been
-rebuilt and run end to end: the symptom reproduces in 3 of 3 trials, the fixed
-control completes in 3 of 3, and the detector's verdict is recorded for every
-configuration. Still missing is the part that would let those runs be
-compared with the paper, since five configurations cannot estimate a 21-bug
-coverage over complete applications. What the runs do settle is that the
-detector's verdict follows the environment rather than the Go version: the
-same model reports under Go~1.12.17 on Windows with CGO disabled and stays
-silent under the same Go version on Linux with CGO enabled. The remaining
-difference between those two rows is the operating system together with the
-CGO setting, and we attribute it to neither alone. The extension has results,
-not only a design: on an extracted workload, \texttt{go 1.21} semantics
-reproduce the capture symptom in 3 of 3 trials and \texttt{go 1.22} semantics
-remove it in 3 of 3, which supports the paper's diagnosis of the mechanism
-without claiming that the eleven real programs are fixed.
+The second half is under way rather than not yet started. The
+environment is built and measured, the reproducer contract is in
+place, and three extracted models as well as one complete upstream
+application have been rebuilt and run end to end: the symptom
+reproduces in 3 of 3 trials, the fixed control completes in 3 of 3, and
+the verdict of the detector is recorded for every configuration. What
+is still missing is the part that would let those runs be compared with
+the paper, since five configurations cannot estimate a 21-bug coverage
+over complete applications. What the runs do settle is that the verdict
+of the detector follows the environment rather than the Go version: the
+same model reports under Go~1.12.17 on Windows with CGO disabled and
+stays silent under the same Go version on Linux with CGO enabled. The
+remaining difference between those two rows is the operating system
+together with the CGO setting, and we attribute it to neither alone.
+The extension has results, not only a design: on an extracted workload,
+\texttt{go 1.21} semantics reproduce the capture symptom in 3 of 3
+trials and \texttt{go 1.22} semantics remove it in 3 of 3, which
+supports the diagnosis of the paper about the mechanism without
+claiming that the eleven real programs are fixed.
 
 \subsection{Lessons learned}
 
-Three lessons carry over to a next replication.
+Three lessons carry over to the next replication.
 
-First, \emph{scope differences look like counting errors}. Our first draft
-described the two excluded BoltDB rows as bugs "missing from the
-released dataset", which is wrong: they are present, and their
-commit cells hold issue identifiers. Those two descriptions differ in that one
-is an upstream-data artefact and the other is a mistake on our side, and only
-the first can be defended.
+First, \emph{scope differences look like counting errors}. Our first
+draft described the two excluded BoltDB rows as missing from the
+released dataset, which is wrong: the rows are present, and their
+commit cells hold issue identifiers. The two descriptions differ in that
+one is an artefact of the upstream data and the other is a mistake on
+our side, and only the first can be defended.
 
 Second, \emph{a matching total can hide mismatching cells}. Our
-shared-memory count agreed with the paper's to the bug, and the agreement was
-produced by two row-level errors cancelling. Checking totals alone would have
-passed the comparison and reported a wrong mechanism.
+shared-memory count agreed with that of the paper to the bug, and the
+agreement was produced by two row-level errors cancelling each other
+out. Checking the totals alone would have passed the comparison and
+reported a wrong mechanism.
 
 Third, \emph{reproducing a study means reproducing its data scope before
-its numbers}. The most valuable step in this replication was not the parser
-but the decision to ask, cell by cell, which single assignment of the
-doubly-labelled record reproduces the paper's own tables. That turned three
-unexplained discrepancies into two explained ones.
+its numbers}. The most valuable step in this replication was not the
+parser but the decision to ask, cell by cell, which single assignment of
+the doubly-labelled record reproduces the tables of the paper itself.
+That turned three unexplained discrepancies into two explained ones.
 
 \section*{Contribution Statement}
 
-All four members contributed to this work, and the per-commit breakdown is
-recorded in \texttt{docs/weekly-log.md}, which lists, for every commit, the
-author, the date and the report section that commit produced material for.
+All four members contributed to this work. The per-commit breakdown is
+recorded in \texttt{docs/weekly-log.md}, which lists, for every commit,
+the author, the date, and the section of the report that the commit
+produced material for.
 
 辛相天 implemented the pinned dataset pipeline and re-derived Tables
-5/6/7/9/10; 张歆海 built and pinned the execution environment; 谢昊桐
-rebuilt and re-ran the selected bugs for the L2 experiments; 郭子嘉
+5/6/7/9/10. 张歆海 built and pinned the execution environment. 谢昊桐
+rebuilt and re-ran the selected bugs for the L2 experiments. 郭子嘉
 maintained the claims file, this report, and the contribution log. The
-individual extent of each contribution is verifiable from the git history:
-every commit carries the author's student ID and full name in its subject.
+individual extent of each contribution is verifiable from the git
+history, because every commit carries the author's student ID and full
+name in its subject.
 
-Where a member's work spans roles, the weekly log records who wrote the
-code rather than only who owns the analysis: the pinned-data fetcher and
-offline parser were implemented by 谢昊桐 as a cross-role prerequisite at
-the team's request, while the statistical scope and the deviations register
-remain 辛相天's. The figures in this report are generated from the committed
-CSVs by a script in \texttt{scripts/}, so every plotted number is traceable
-to the same files as the tables.
+Where the work of a member spans roles, the weekly log records who
+wrote the code and not only who owns the analysis. The pinned-data
+fetcher and the offline parser were implemented by 谢昊桐 as a
+cross-role prerequisite at the request of the team, while the
+statistical scope and the deviations register remain 辛相天's. The
+figures in this report are generated from the committed CSVs by a
+script in \texttt{scripts/}, so every plotted number is traceable to
+the same files as the tables.
 
 \section*{AI Usage Statement}
 
-We used AI coding assistants while preparing this repository, and we
-disclose them here as a group so that the statement matches what the
+We used AI coding assistants while preparing this repository. We
+disclose them here as a group, so that the statement matches what the
 members reported in their own records.
 
-An OpenClaw coding agent assisted with the documentation and report work
-under 郭子嘉's direction: the role table, the contribution log, the claims
-file, the figure script, and the prose and structure of this report. Codex
-assisted 谢昊桐 with the data scripts and their tests, the inspection of
-upstream source, the candidate selection, the reproducer specification, and
-the drafting of the review documents.
+An OpenClaw coding agent assisted with the documentation and the report
+work under 郭子嘉's direction: the role table, the contribution log,
+the claims file, the figure script, and the prose and the structure of
+this report. Codex assisted 谢昊桐 with the data scripts and their
+tests, the inspection of the upstream source, the candidate selection,
+the reproducer specification, and the drafting of the review documents.
 
 The use of these tools was limited to writing and editing text and code.
-Every technical content in this report was verified by the human members
-before being committed: each number was produced by the code in this
-repository --- \texttt{make tables} for level~1, and \texttt{repro/} run logs
-for level~2 --- and re-checked against the paper. Every level-2 number in
-this report comes from a run log committed under \texttt{repro/}, and each was
-checked against that log before it was written. The AI assistants
-did not run the experiments, did not choose the reproduced bugs, and did not
-make claims about the paper that are not traceable to
-\texttt{docs/claims.md}. The claims, the deviations and the conclusions are
-the members', and the git history attributes them.
+Every technical content in this report was verified by the human
+members before it was committed. Each number was produced by the code
+in this repository, \texttt{make tables} for level~1 and the
+\texttt{repro/} run logs for level~2, and re-checked against the paper.
+Every level-2 number in this report comes from a run log committed under
+\texttt{repro/}, and each one was checked against that log before it was
+written. The AI assistants did not run the experiments, did not choose
+the reproduced bugs, and did not make any claim about the paper that is
+not traceable to \texttt{docs/claims.md}. The claims, the deviations and
+the conclusions belong to the members, and the git history attributes
+them.
 
 \bibliographystyle{plain}
 \bibliography{refs}
