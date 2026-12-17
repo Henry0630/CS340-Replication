@@ -115,7 +115,6 @@ id and full name before Sunday 23:59, and a missed week cannot be recovered.
 | 5 | 2026-12-06 | 张歆海 (B) | `docs: record the measured extension in the delivery manifest` | Deliverables |
 | 5 | 2026-12-06 | 张歆海 (B) | `report: repair the evidence-by-layer table, whose cells were terminated as rows` | Setup (§2.1) |
 | 5 | 2026-12-06 | 张歆海 (B) | `report: repair the environment table rows and describe the extension toolchain correctly` | Setup (§2.3) |
-Week 5 (11/30 - 12/06). This window contains B's extension work and the report corrections it forced, plus D's deck repairs, and A's final dataset verification. 
 | 5 | 2026-12-06 | 辛相天 (A) | `tables: add a scripted check against the published tables` | Tables |
 | 5 | 2026-12-06 | 辛相天 (A) | `env: add check-tables to Makefile` | Build |
 | 5 | 2026-12-06 | 辛相天 (A) | `Update weekly-log.md` — recorded the week-five commits in this log | Contribution Statement |
@@ -129,6 +128,9 @@ Week 5 (11/30 - 12/06). This window contains B's extension work and the report c
 | 5 | 2026-12-06 | 张歆海 (B) | `repro: measure the extracted model in the legacy Linux image, closing the OS/CGO confound` | Results (§3.5) |
 | 5 | 2026-12-06 | 张歆海 (B) | `repro: retry the results push so the model-legacy file always lands` | Results (§3.5) |
 | 5 | 2026-12-06 | 辛相天 (A) | `docs: record A's week 5 commits in weekly log` | Contribution Statement |
+| 5 | 2026-12-06 | 谢昊桐 (C) | `repro: add same-image legacy comparison and three-trial detectors` | Results (§3.5) |
+| 5 | 2026-12-06 | 谢昊桐 (C) | `repro: preserve exact supplemental evidence bytes on Windows` | Reproduction Setup |
+| 5 | 2026-12-06 | 谢昊桐 (C) | `repro: publish verified C1 C2 measurements and comparison` | Results (§3.5) |
 | 6 | 2026-12-14 | 郭子嘉 (D) | `docs: reconcile the extension status with the measured result and check Table 7 against the paper` | Results (§3.5), Extension (§5) |
 | 6 | 2026-12-14 | 郭子嘉 (D) | `report: add the Misc total to the Table 7 gap table` | Analysis of Discrepancies (§4.3) |
 | 6 | 2026-12-14 | 郭子嘉 (D) | `slides: state the measured extension result on pages 2 and 9 and rebuild the deck` | Extension (§5) |
@@ -140,6 +142,11 @@ Week 5 (11/30 - 12/06). This window contains B's extension work and the report c
 | 6 | 2026-12-15 | 郭子嘉 (D) | `slides: track C's member page file so the deck can be rebuilt from a clean clone` | Reproducibility (slides) |
 | 6 | 2026-12-15 | 郭子嘉 (D) | `report: rewrite the prose in the plain English of the reviewed draft` | All sections |
 | 6 | 2026-12-15 | 郭子嘉 (D) | `report: write the report prose in our own words instead of porting the reference draft` | All sections |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `docs: add the week 6 rows to the contribution log` | Contribution Statement |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `docs: record the bibliography heading fix in the contribution log` | Contribution Statement |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `docs: record the independently written report in the contribution log and fix the week-6 author cell` | Contribution Statement |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `docs: record the prose rewrite in the contribution log` | Contribution Statement |
+| 6 | 2026-12-15 | 郭子嘉 (D) | `docs: record the slide source commit in the contribution log` | Contribution Statement |
 C's pending work is listed in the group checklist; each member still needs a commit that carries their student id before the final deadline.
 
 ### Completeness note
